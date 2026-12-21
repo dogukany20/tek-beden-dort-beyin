@@ -87,7 +87,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				PlayerManager.leave(p)
 		InputRouter.Press.START:
 			if PlayerManager.player_count() > 0 and not LevelCatalog.available().is_empty():
+				get_viewport().set_input_as_handled()
 				start_requested.emit()
+				return
 		InputRouter.Press.PREV:
 			_select_level(-1)
 		InputRouter.Press.NEXT:
