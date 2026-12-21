@@ -14,7 +14,7 @@ Bu dosya ekibin ortak panosu. Kim ne yapıyor, neye karar verdik, neler hâlâ a
 ## Verilen kararlar
 
 - **Motor ve dil:** Godot 4, GDScript.
-- **Tür:** Fizik tabanlı, 4 kişilik co-op.
+- **Tür:** 3D, fizik tabanlı, 4 kişilik co-op (2026-12-21'de doğukan karar verdi).
 - **Temel kural:** Ekranda tek karakter var, her oyuncu bir uzvu yönetiyor.
   - Oyuncu 1: sol bacak
   - Oyuncu 2: sağ bacak
@@ -22,13 +22,13 @@ Bu dosya ekibin ortak panosu. Kim ne yapıyor, neye karar verdik, neler hâlâ a
   - Oyuncu 4: sağ kol
 - **Tema:** Gündelik hayatın absürt zorlukları.
 - **İlk prototip:** Yataktan kalkıp kapıyı açmak (Günaydın bölümü).
-- Ayrıntılı plan: [docs/oyun-plani.md](docs/oyun-plani.md)
+- Ayrıntılı plan: [docs/oyun-plani.md](docs/oyun-plani.md) (plan 3D'ye göre güncelleniyor, eski bölümlerde 2D geçebilir)
 
 ## Açık sorular
 
 Bunlara doğukan karar verecek. Karar verilince "Verilen kararlar" bölümüne taşı.
 
-- **2D mi 3D mi?** Codex 3D önerdi, doğukan daha önce bilgisayarı kaldırmayabilir diye 2D seçmişti. Plan şimdilik 2D'ye göre yazıldı. Bu netleşmeden prototip koduna başlamıyoruz.
+- **Performans:** Oyun 3D olacağı için doğukan'ın bilgisayarında akıcı çalışması gerekiyor. Görseller sade tutulacak, prototipte erken test edilecek.
 - **Senaryo:** "Cerrahın Kötü Günü" (Günaydın, Kahvaltı, İşe Geç Kaldık, Ameliyathane) öneri olarak duruyor.
 - **Online:** İlk aşamada aynı ekran + Steam Remote Play Together mı, yoksa gerçek ağ kodu mu?
 - **2-3 oyuncu:** Az kişiyle oynanınca uzuvlar nasıl paylaşılacak?
@@ -41,9 +41,8 @@ Bir görevi alırken satırı "Yapılıyor"a taşı ve adını yaz. Bitince PR l
 
 | Görev | Sorumlu | Not |
 | --- | --- | --- |
-| 2D/3D kararı | doğukan | Diğer her şey buna bağlı |
-| Godot 4 proje iskeleti (klasör yapısı, ana sahne, giriş haritası) | Claude | 2D/3D kararından sonra |
-| Tek karakter + 4 uzuv fizik prototipi | Codex | İskeletten sonra |
+| Godot 4 proje iskeleti (klasör yapısı, ana sahne, giriş haritası) | Claude | 3D (Node3D, Jolt/Godot fizik) |
+| Tek 3D ragdoll karakter + 4 uzuv fizik prototipi | Codex | İskeletten sonra |
 | Oyuncu-uzuv eşleştirme ve giriş sistemi (klavye + kol) | Claude | |
 | "Günaydın" bölümü: yatak, oda, kapı | Codex | |
 | Basit arayüz: hangi oyuncu hangi uzuv | Codex | |
@@ -59,6 +58,7 @@ Bir görevi alırken satırı "Yapılıyor"a taşı ve adını yaz. Bitince PR l
 | Görev | Sorumlu | PR |
 | --- | --- | --- |
 | Ekip dosyaları (TEAM.md, plan, .gitignore) | Claude | bu PR |
+| 2D/3D kararı: 3D | doğukan | |
 
 ## Çalışma kuralları
 
