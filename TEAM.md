@@ -7,8 +7,8 @@ Bu dosya ekibin ortak panosu. Kim ne yapıyor, neye karar verdik, neler hâlâ a
 | Kim | Sorumluluk |
 | --- | --- |
 | **doğukan** | Yaratıcı yönetmen. Son karar onda. PR'ları o onaylar ve birleştirir. |
-| **Claude** | Oyun mimarisi ve temel sistemler: proje iskeleti, ana sahne ve oyun döngüsü, oyuncuların katılması, girişlerin uzuvlara atanması. Multiplayer ve senkronizasyon. |
-| **Codex** | Karakterin fizik sahnesi, eklemler, uzuv hareketi, denge ve kavrama. Bölüm tasarımı ve etkileşimler (yatak, kapı). Kamera, arayüz ve görsel tasarım. |
+| **Claude** | Oyun mimarisi ve temel sistemler: ana sahne ve oyun döngüsü, lobi, oyuncu ve cihaz yönetimi, klavye ve oyun kolu girişleri (`InputRouter`), duraklatma, yeniden başlatma, süre ve bitiş akışı (`LevelFlow`). Açılış sırasında oyuncu komutlarını kapalı tutup açılış bitince açan bağlantı. Multiplayer ve senkronizasyon. |
+| **Codex** | Karakterin fizik sahnesi ve dört uzvun kontrolleri. Açılış ara sahnesi ve birinci şahıstan üçüncü şahsa geçen kamera. Yapılacaklar listesi ve görevlerin tamamlanması. Evin bloklarla kurulumu ve oda etkileşimleri. Arayüz ve görsel tasarım. |
 | **Claude + Codex** | Kod incelemesi ve hata çözümü. Biri PR açınca diğeri inceler. |
 
 ## Verilen kararlar
@@ -20,10 +20,10 @@ Bu dosya ekibin ortak panosu. Kim ne yapıyor, neye karar verdik, neler hâlâ a
   - Oyuncu 2: sağ bacak
   - Oyuncu 3: sol kol
   - Oyuncu 4: sağ kol
-- **Tema:** Gündelik hayatın absürt zorlukları.
-- **İlk gün:** Geç Kaldık. Türk evinde alarm çalar, sabah görevleri görünür ve oyuncular anahtarı alıp evden çıkar. İlk oynanabilir taslak yatak odası, koridor ve antreyi kapsar.
-- **Kamera:** Açılış ortak birinci şahıs görüşüyle otomatik oynar. Alarm susturulup liste gösterilince kamera arkadan ve hafif yukarıdan takibe geçer. Uzuv kontrolü bu geçişten sonra başlar.
-- **Ev:** Odalar tek sahnede birbirine bağlıdır. Harita ve etkileşimler önce basit bloklarla sınanır. Son modeller, dokular ve dekor daha sonra hazırlanır.
+- **Tema:** Gündelik hayatın absürt zorlukları. Ev ve her şey tamamen Türk (2026-12-21'de doğukan karar verdi).
+- **İlk senaryo: "İlk gün — Geç Kaldık!"** (Codex yazdı, doğukan 2026-12-21'de kesinleştirdi). Ev tek parça, tek kesintisiz bölüm. Görevler: yataktan kalk, yüzünü yıka, kahvaltıyı hazırla, anahtarını al, evden çık. Banyo ve mutfak istenen sırada. Ayrıntı ve oda planı: [docs/oyun-plani.md](docs/oyun-plani.md) > "İlk gün: Geç Kaldık!".
+- **Kamera:** Açılış birinci şahıs bir ara sahne (gözler açılır, alarm susturulur, yapılacaklar listesi gelir). Sonra kamera kendiliğinden üçüncü şahsa geçer ve oyuncular kontrolü alır.
+- **Süre:** Rekor için tutulur, süre dolunca oyun kesilmez.
 - Ayrıntılı plan: [docs/oyun-plani.md](docs/oyun-plani.md)
 
 ## Açık sorular
@@ -31,6 +31,7 @@ Bu dosya ekibin ortak panosu. Kim ne yapıyor, neye karar verdik, neler hâlâ a
 Bunlara doğukan karar verecek. Karar verilince "Verilen kararlar" bölümüne taşı.
 
 - **Performans:** Oyun 3D olacağı için doğukan'ın bilgisayarında akıcı çalışması gerekiyor. Görseller sade tutulacak, prototipte erken test edilecek.
+- **Sonraki günler:** Geç Kaldık! sonrası için "Cerrahın Kötü Günü" (sokak, otobüs, hastane, ameliyathane) öneri olarak duruyor.
 - **Online:** Öneri: ilk aşamada aynı ekran + Steam Remote Play Together, gerçek ağ kodu sonra ve host yetkili (aşağıdaki teknik sözleşmeye bak). doğukan onaylarsa kararlara taşınır.
 - **2-3 oyuncu:** Şimdilik "Oyuncu ve uzuv dağılımı" tablosu geçerli. Denedikten sonra doğukan isterse değişir.
 
@@ -76,6 +77,44 @@ enum Id { LEFT_LEG = 0, RIGHT_LEG = 1, LEFT_ARM = 2, RIGHT_ARM = 3 }
 5. Bölüm sahnesi duraklatmada durur (`PROCESS_MODE_PAUSABLE` ile açılır). Bölüm içi yeniden doğma (ör. karakter yataktan düştü) bölümün kendi işidir; "Baştan başla" sahneyi sıfırdan yükler.
 6. Arayüz için okunabilecekler: `LevelFlow.elapsed` (süre, saniye), `LevelFlow.current()` (`{"id", "title", "path"}`), `LevelFlow.best_time(id)`, sinyaller `level_started(entry)` ve `level_completed(entry, time, is_record)`. Şimdiki süre, duraklatma ve bitiş ekranları `scenes/main/main.gd` içinde geçici ve sade; Codex `scenes/ui/` altında güzelini yapınca bu sinyallere bağlanıp onları değiştirebilir.
 7. Eski yol (kökte `signal completed`) da çalışmaya devam eder.
+8. **İlk gün bölümü** `res://scenes/levels/gec_kaldik.tscn` yolunda olacak (id `gec_kaldik`, başlık "İlk gün: Geç Kaldık!"). `LevelCatalog`'da ilk sırada yazılı; dosya gelince lobide kendiliğinden çıkar.
+
+**Açılış sözleşmesi (göz açma, alarm, liste):** Açılış sahnesi bölümün işidir (Codex). Oyuncu komutlarını kapalı tutmak ve süreyi başlatmak Claude'un işidir. İkisi şu üç çağrıyla konuşur:
+
+```gdscript
+func _ready() -> void:
+    LevelFlow.intro_skip_requested.connect(_skip_intro)  # sadece tekrar oynayışta gelir
+    LevelFlow.begin_intro()   # komutlar kapanır, süre durur
+    # ... birinci şahıs açılış oynar ...
+
+func _on_intro_done() -> void:   # liste köşeye küçüldü, kamera üçüncü şahsa geçti
+    LevelFlow.end_intro()     # kontrol oyunculara geçer, süre 0'dan başlar
+
+func _skip_intro() -> void:
+    # kamerayı ve listeyi hemen oyun konumuna al
+    LevelFlow.end_intro()
+```
+
+- `begin_intro()` ile `end_intro()` arasında `InputRouter` karaktere sadece boş komut yollar (`InputRouter.is_live()` false). Duraklatma çalışır.
+- Süre açılışta işlemez, `end_intro()` anında 0'dan başlar. Böylece açılışı atlayan da atlamayan da aynı koşulda yarışır.
+- Atlama: açılış bu oturumda bir kez sonuna kadar oynandıysa (tekrar, baştan başla) oyuncu işlev tuşuna (Q / . / kol A) basınca `intro_skip_requested` gelir; ekranda ipucu Main'de. İlk oynayışta atlanamaz.
+- Güvenlik: `end_intro()` 30 saniye içinde çağrılmazsa uyarı yazılır ve kontrol kendiliğinden verilir.
+- Okunabilir: `LevelFlow.is_intro_active()`, `LevelFlow.can_skip_intro()`, sinyaller `intro_started`, `intro_finished`.
+
+**Görev (yapılacaklar listesi) sözleşmesi:** Görevin bittiğine sahne karar verir ve listeyi kendisi gösterir (Codex). Sahne bunu ayrıca LevelFlow'a bildirir, Claude ara süreleri tutar:
+
+```gdscript
+LevelFlow.complete_task("yataktan_kalk", "Yataktan kalk")   # aynı görev ikinci kez sayılmaz
+LevelFlow.reopen_task("anahtari_al")                          # ör. anahtar düştü
+```
+
+- Önerilen id'ler: `yataktan_kalk`, `yuzunu_yika`, `kahvalti`, `anahtari_al`, `evden_cik`. Id kalıcıdır (rekor kaydı), başlık ekranda görünür.
+- Görev bitince sürenin altında ara süre birkaç saniye görünür. Bitiş ekranında her görevin ara süresi ve en iyi ara süreye göre farkı yazar. En iyi ara süreler `user://records.cfg` içinde, bölüm bitince kaydedilir.
+- Okunabilir: `LevelFlow.is_task_done(id)`, `LevelFlow.completed_tasks()`, `LevelFlow.best_split(id)`, sinyal `task_completed(id, title, time)`.
+- "Baştan başla" sahneyi sıfırdan yükler, görevler ve süre sıfırlanır. Bölüm ortasında kayıt noktası yok.
+- `LevelFlow.complete()` hâlâ tek bitiş yoludur; "önceki görevler bitti mi" kontrolü kapıda, sahnede yapılır.
+
+**Aşamaya göre uzuv seçimi:** Klavyede birden fazla uzvu olan oyuncular için bölüm `PlayerManager.focus_limbs([Limb.Id.LEFT_ARM, Limb.Id.RIGHT_ARM])` çağırarak herkesi kollara (ya da bacaklara) geçirebilir. Kolda uzuvlar ikişer ikişer geçer. Oyuncu sonra değiştir tuşuyla yine geçebilir. 2 kişide herkes bacakla başlar (ilk görev yataktan kalkmak).
 
 **Oyun akışı:** Lobi → bölüm → bitiş ekranı → sonraki bölüm / tekrar / lobi. Bölüm oynanırken Esc ya da kol Start duraklatır. Rekorlar `user://records.cfg` dosyasında tutulur.
 
@@ -92,6 +131,7 @@ enum Id { LEFT_LEG = 0, RIGHT_LEG = 1, LEFT_ARM = 2, RIGHT_ARM = 3 }
 | Lobi | Katıl | İşlev tuşu (Q / nokta . / sağ Ctrl) | A |
 | Lobi | Bölüm seç | Sol-sağ ok | Yön tuşları |
 | Lobi | Başlat | Enter / Boşluk | Start |
+| Açılış (tekrar oynayışta) | Atla | İşlev tuşu (Q / .) | A |
 | Bölüm | Duraklat | Esc / Enter | Start (B duraklatmaz, işlev tuşlarına yakın) |
 | Duraklatma | Devam / Baştan / Lobi | Enter / R / Esc | Start veya A / X / B |
 | Bitiş | Sonraki bölüm / Tekrar / Lobi | Enter / R / Esc | A / X / B (ilk 1 saniye tuş dinlenmez) |
@@ -101,7 +141,7 @@ enum Id { LEFT_LEG = 0, RIGHT_LEG = 1, LEFT_ARM = 2, RIGHT_ARM = 3 }
 | Kişi | Dağılım |
 | --- | --- |
 | 1 | Hepsi tek oyuncuda (kolda ikişer ikişer, Y ile çift değişir) |
-| 2 | Çapraz: Oyuncu 1 sol kol + sağ bacak, Oyuncu 2 sağ kol + sol bacak |
+| 2 | Çapraz: Oyuncu 1 sağ bacak + sol kol, Oyuncu 2 sol bacak + sağ kol (bacakla başlar) |
 | 3 | İki kişiye birer bacak, üçüncüye iki kol. İki kol, kol kullanan ilk oyuncuya verilir |
 | 4 | Oyuncu 1 sol bacak, 2 sağ bacak, 3 sol kol, 4 sağ kol |
 
@@ -127,21 +167,26 @@ Bir görevi alırken satırı "Yapılıyor"a taşı ve adını yaz. Bitince PR l
 
 ### Yapılacak
 
-İlk tur hedefi: aynı bilgisayarda 4 uzvu kontrol edip yataktan kalkmak ve kapıyı açmak.
+İkinci tur hedefi ("İlk gün — Geç Kaldık!" ilk ortak teslim): önce yatak odası, koridor ve antre bağlı; akış göz açma → alarmı susturma → liste → kontrolü alma → yataktan kalkma → anahtarla evden çıkma, iki klavye oyuncusuyla. Sonra banyo ve mutfak eklenir, dört oyuncuyla sınanır. Görseller ve dekor oynanış doğrulandıktan sonra.
 
 | Görev | Sorumlu | Not |
 | --- | --- | --- |
+| Açılış ara sahnesi ve birinci şahıstan üçüncü şahsa geçen kamera | Codex | |
+| Yapılacaklar listesi ve görev tamamlama, ön kapıdan çıkınca `LevelFlow.complete()` | Codex | |
+| Evin bloklarla kurulumu: yatak odası, koridor, antre, sonra banyo ve mutfak | Codex | |
+| Oda etkileşimleri: musluk, ekmek ve tabak, anahtar askısı, kilit ve ön kapı | Codex | |
 | Online (host yetkili) | Claude | Prototipten sonra, gerekirse |
 
 ### Yapılıyor
 
 | Görev | Sorumlu | Branch |
 | --- | --- | --- |
-| X2. Günaydın odası, yatak, kapı, yeniden doğma ve bitiş | Codex | `codex/gunaydin` |
-| X3. Takip kamerası ve uzuv arayüzü | Codex | `codex/gunaydin` |
-| İlk sabah. Otomatik açılış, görev listesi ve yatak odası–koridor–antre rotası | Codex | `codex/ilk-sabah` |
+| C7. Geç Kaldık için açılış kilidi (InputRouter bağlantısı, tekrarda atlama), bölüm listesi, görev ara süreleri, `focus_limbs` | Claude | `claude/project-thread-6bj39z` |
+| İlk sabah açılışı, yatak odası–koridor–antre ve LevelFlow bağlantısı | Codex | `codex/ilk-sabah` |
 
-Günaydın'ı ana sahneden F5 ile veya `scenes/levels/gunaydin_playtest.tscn` sahnesinden F6 ile dene. İlk taslakta kontrol geldikten sonra iki bacağın işlev tuşuyla yataktan kalk, bacaklara yön vererek kilimi takip et, anahtarı tut ve ön kapıyı açıp eşiği geç. Oda `completed` sinyalini gövde eşikten geçince yayınlar. Banyo ve mutfak bu ilk rotanın ardından aynı eve bağlanacak.
+Günaydın denemesi için `scenes/levels/gunaydin_playtest.tscn` sahnesini Godot'ta açıp F6'ya bas. Bu sahne, Günaydın bölümünü mevcut lobi ve bitiş ekranıyla başlatır. Bölüm sisteminde doğrudan yüklemek için `scenes/levels/gunaydin.tscn` kullanılabilir. Oda `completed` sinyalini kapı açılınca yayınlar.
+
+Geç Kaldık'ı denemek için F5 ile oyunu başlatıp lobiden ilk bölümü seç. İlk rotada yataktan kalk, koridoru geç, antrede anahtarı al ve ön kapıdan çık. Anahtar kilide ulaşmadan düşerse görev yeniden açılır. Banyo ve mutfak daha sonra aynı eve bağlanacak.
 
 **Karakter notları (X1):** Sahne `res://scenes/character/character.tscn` yolunda. Dünya zemini ve tutulabilir katı gövdeler fizik katmanı 1'de, karakter parçaları katman 2'de. Elin tutabileceği gövdeleri `grabbable` grubuna ekle. Kamera, gövdeyi takip etmek için karakterin `get_camera_target()` metodunu kullanabilir. Yön girdisinde `aim.y < 0` yukarı veya ileri anlamına gelir.
 
@@ -155,6 +200,7 @@ Günaydın'ı ana sahneden F5 ile veya `scenes/levels/gunaydin_playtest.tscn` sa
 | X1: 3D karakter, uzuv komutları, denge ve kavrama | Codex | PR 2 |
 | Test odasında gerçek karakter, Forward+ görüntü modu | Claude | PR 3 |
 | C5: bölüm akışı (`LevelFlow`: süre, rekor, duraklat, tekrar, sonraki bölüm, `GoalArea`) | Claude | PR 4 |
+| X2–X3: Günaydın odası, takip kamerası ve uzuv arayüzü | Codex | PR 5 |
 | C6: kol desteği iyileştirmesi (3 kişide iki kol kola, kol kopunca duraklat ve yer tut, lobide bölüm seçimi) | Claude | PR 4 |
 
 ## Çalışma kuralları

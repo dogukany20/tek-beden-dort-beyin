@@ -25,6 +25,7 @@ func set_checklist(completed_count: int) -> void:
 	for index in tasks.size():
 		lines.append(("✓ " if index < completed_count else "□ ") + tasks[index])
 	%Checklist.text = "\n".join(lines)
+	%Checklist.show()
 
 
 func _update_limbs() -> void:

@@ -12,6 +12,8 @@ const SAMPLE_RATE := 22050
 @onready var clock: Node3D = $"../AlarmClock"
 @onready var arm: MeshInstance3D = $"../AlarmArm"
 
+var _sequence: Tween
+
 
 func play() -> void:
 	make_current()
@@ -20,6 +22,7 @@ func play() -> void:
 	alarm.play()
 
 	var sequence := create_tween()
+	_sequence = sequence
 	sequence.tween_interval(0.45)
 	sequence.tween_method(_open_eyes, 0.0, 1.0, 0.7)
 	sequence.tween_interval(0.35)
@@ -36,8 +39,19 @@ func play() -> void:
 	sequence.tween_interval(0.4)
 	sequence.tween_callback(checklist.show)
 	sequence.tween_interval(2.7)
-	await sequence.finished
+	sequence.finished.connect(_finish)
+
+
+func stop() -> void:
+	if _sequence and _sequence.is_valid():
+		_sequence.kill()
+	_silence_alarm()
+	arm.hide()
 	$IntroOverlay.hide()
+
+
+func _finish() -> void:
+	stop()
 	finished.emit()
 
 
@@ -49,6 +63,7 @@ func _open_eyes(amount: float) -> void:
 
 func _silence_alarm() -> void:
 	alarm.stop()
+	alarm.stream = null
 	caption.hide()
 	clock.get_node("Light").hide()
 
