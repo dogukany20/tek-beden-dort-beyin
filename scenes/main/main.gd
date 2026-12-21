@@ -131,7 +131,7 @@ func _process(_delta: float) -> void:
 		_timer_label.text = title
 		_split_label.text = "Açılışı atla: işlev tuşu (Q / . / Kol A)" if LevelFlow.can_skip_intro() else ""
 		return
-	_timer_label.text = "%s   %s" % [title, LevelFlow.format_time(LevelFlow.elapsed)]
+	_timer_label.text = LevelFlow.format_time(LevelFlow.elapsed)
 	if Time.get_ticks_msec() > _split_hide_ms:
 		_split_label.text = ""
 

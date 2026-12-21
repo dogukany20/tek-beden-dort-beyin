@@ -5,7 +5,8 @@ const OPEN_ANGLE := deg_to_rad(75.0)
 const OPEN_SPEED := 1.9
 const LEGS := [Limb.Id.LEFT_LEG, Limb.Id.RIGHT_LEG]
 const ARMS := [Limb.Id.LEFT_ARM, Limb.Id.RIGHT_ARM]
-const ENTRY_Z := -3.92
+const ENTRY_Z := -4.22
+const TASK_COUNT := 6
 
 @onready var bed_spawn: Marker3D = $BedSpawn
 @onready var floor_spawn: Marker3D = $FloorSpawn
@@ -16,13 +17,14 @@ const ENTRY_Z := -3.92
 @onready var intro: Camera3D = $IntroCamera
 @onready var corridor_spawn: Marker3D = $CorridorSpawn
 @onready var exit: Area3D = $Exit
+@onready var bathroom: Marker3D = $BathroomStation
+@onready var kitchen: Marker3D = $KitchenStation
 
 var _character: Node3D
 var _sleeping := true
 var _waking := false
 var _finished := false
 var _leg_released: Array[bool] = [false, false]
-var _leg_pressed: Array[bool] = [false, false]
 var _door_angle := 0.0
 var _intro_active := true
 var _wake_input_armed := false
@@ -31,6 +33,8 @@ var _has_key := false
 var _door_unlocked := false
 var _door_open := false
 var _checkpoint: Marker3D
+var _station: Marker3D
+var _station_hold := 0.0
 
 
 func _ready() -> void:
@@ -60,8 +64,9 @@ func _start_play() -> void:
 	_intro_active = false
 	PlayerManager.focus_limbs(LEGS)
 	hud.show()
-	hud.set_checklist(0)
-	hud.set_objective("Yataktan kalk", "İki bacakla sırayla işlev tuşuna basıp bırak.")
+	_refresh_progress()
+	hud.set_objective("Yataktan kalk · Her tuşa bir kez bas", "")
+	hud.show_bed_hint(_leg_released)
 
 
 func _physics_process(delta: float) -> void:
@@ -86,10 +91,13 @@ func _physics_process(delta: float) -> void:
 	if _character.get_camera_target().z < corridor_spawn.global_position.z:
 		_checkpoint = corridor_spawn
 
-	if not _at_entry and _character.get_camera_target().z < ENTRY_Z:
+	if not _at_entry:
+		_update_house_tasks(delta)
+	if not _at_entry and _chores_done() and _character.get_camera_target().z < ENTRY_Z:
 		_at_entry = true
 		PlayerManager.focus_limbs(ARMS)
-		hud.set_objective("Anahtarı al", "Bir kolu anahtara uzat ve işlev tuşunu basılı tut.")
+		_character.reach_target = key
+		hud.set_objective("Anahtarı al", "Anahtara yaklaş. Q / sağ Ctrl / LB: tut.")
 
 	if not _door_unlocked:
 		_update_key()
@@ -100,33 +108,92 @@ func _physics_process(delta: float) -> void:
 		if is_equal_approx(_door_angle, OPEN_ANGLE):
 			_door_open = true
 			LevelFlow.complete_task("kapiyi_ac", "Kapıyı aç")
-			hud.set_checklist(3)
+			_refresh_progress()
 			hud.set_objective("Dışarı çık", "Ön kapının eşiğini geç.")
 			PlayerManager.focus_limbs(LEGS)
 	if _door_open and exit.overlaps_body(_character.get_node("Torso")):
 		_finished = true
 		LevelFlow.complete_task("evden_cik", "Evden çık")
-		hud.set_checklist(4)
+		_refresh_progress()
 		LevelFlow.complete()
+
+
+func _update_house_tasks(delta: float) -> void:
+	var position_on_floor: Vector3 = _character.get_camera_target().slide(Vector3.UP)
+	var next_station: Marker3D
+	for station in [bathroom, kitchen]:
+		var radius := 0.96 if station == _station else 0.62
+		if not LevelFlow.is_task_done(station.get_meta(&"task_id")) and position_on_floor.distance_to(
+			station.global_position.slide(Vector3.UP)
+		) < radius:
+			next_station = station
+			break
+	if _station != next_station:
+		_station = next_station
+		_station_hold = 0.0
+		if _station:
+			PlayerManager.focus_limbs(ARMS)
+			hud.set_objective(_station.get_meta(&"task_title"), "Q / sağ Ctrl / LB: kısa süre basılı tut.")
+		else:
+			_show_route_hint()
+	if not _station:
+		return
+
+	var holding := ARMS.any(func(limb: Limb.Id): return InputRouter.get_command(limb).action)
+	_station_hold = _station_hold + delta if holding else 0.0
+	if _station_hold < 0.55:
+		return
+	LevelFlow.complete_task(_station.get_meta(&"task_id"), _station.get_meta(&"task_title"))
+	_station.get_node("Sign").text += "  ✓"
+	_station.get_node("Done").show()
+	_station = null
+	_station_hold = 0.0
+	PlayerManager.focus_limbs(LEGS)
+	_refresh_progress()
+	_show_route_hint()
+
+
+func _chores_done() -> bool:
+	return LevelFlow.is_task_done("yuzunu_yika") and LevelFlow.is_task_done("kahvalti")
+
+
+func _refresh_progress() -> void:
+	hud.set_checklist(LevelFlow.completed_tasks().size(), TASK_COUNT)
+
+
+func _show_route_hint() -> void:
+	if _chores_done():
+		hud.set_objective("Antreye git", "İleri yürü ve kapının yanındaki anahtarı al.")
+	elif LevelFlow.is_task_done("yuzunu_yika"):
+		hud.set_objective("Kahvaltıyı hazırla", "Koridorun sağındaki mutfak tezgâhına yaklaş.")
+	elif LevelFlow.is_task_done("kahvalti"):
+		hud.set_objective("Yüzünü yıka", "Koridorun solundaki lavaboya yaklaş.")
+	else:
+		hud.set_objective("Banyo ve mutfağa uğra", "WASD / oklar / çubuk: yürü. Banyo solda, mutfak sağda.")
 
 
 func _update_key() -> void:
 	var holding: bool = _character.is_holding(key)
 	if holding and not _has_key:
 		_has_key = true
+		key.collision_mask = 0
 		LevelFlow.complete_task("anahtari_al", "Anahtarı al")
-		hud.set_checklist(2)
-		hud.set_objective("Anahtarı kilide götür", "Anahtarı tut. Diğer oyuncu bacakla kapıya yaklaşsın.")
+		_refresh_progress()
+		hud.set_objective("Anahtarı kilide götür", "Biri tutarken diğeri Tab / sağ Shift ile bacağa geçip yürüsün.")
 	elif not holding and _has_key:
 		_has_key = false
+		key.collision_mask = 1
 		LevelFlow.reopen_task("anahtari_al")
-		hud.set_checklist(1)
+		_refresh_progress()
 		hud.set_objective("Anahtarı geri al", "Anahtara uzan ve işlev tuşunu basılı tut.")
 
-	if holding and key.global_position.distance_to($Door/GripPoint.global_position) < 0.42:
+	var lock: Vector3 = $Door/GripPoint.global_position
+	var body_position: Vector3 = _character.get_camera_target()
+	if holding and body_position.slide(Vector3.UP).distance_to(lock.slide(Vector3.UP)) < 0.72:
 		_door_unlocked = true
 		key.queue_free()
 		door.add_to_group(&"grabbable")
+		_character.reach_target = $Door/GripPoint
 		PlayerManager.focus_limbs(ARMS)
 		hud.set_objective("Ön kapıyı aç", "Yeşil kapı koluna uzan ve işlev tuşunu basılı tut.")
 	elif not holding and key.global_position.y < 0.55:
@@ -138,9 +205,9 @@ func _update_key() -> void:
 func _check_wake_up() -> void:
 	for limb in LEGS:
 		var action := InputRouter.get_command(limb).action
-		if _leg_pressed[limb] and not action and InputRouter.is_limb_active(limb):
+		if action and InputRouter.is_limb_active(limb):
 			_leg_released[limb] = true
-		_leg_pressed[limb] = action
+	hud.show_bed_hint(_leg_released)
 	if _leg_released[0] and _leg_released[1]:
 		_stand_up()
 
@@ -154,10 +221,8 @@ func _stand_up() -> void:
 	_sleeping = false
 	_spawn_character(floor_spawn, false)
 	LevelFlow.complete_task("yataktan_kalk", "Yataktan kalk")
-	hud.set_checklist(1)
-	hud.set_objective(
-		"Anahtarı al", "Bacakları yönlendirerek halıyı takip et. Anahtara uzan ve tut."
-	)
+	_refresh_progress()
+	_show_route_hint()
 
 
 func _spawn_character(marker: Marker3D, asleep: bool) -> void:
@@ -167,6 +232,8 @@ func _spawn_character(marker: Marker3D, asleep: bool) -> void:
 	_character = CHARACTER.instantiate()
 	_character.transform = marker.transform
 	_character.walking_assist = true
+	if _at_entry:
+		_character.reach_target = $Door/GripPoint if _door_unlocked else key
 	if asleep:
 		_character.remove_from_group(&"character")
 		_character.set_physics_process(false)

@@ -186,7 +186,7 @@ Bir görevi alırken satırı "Yapılıyor"a taşı ve adını yaz. Bitince PR l
 
 Günaydın denemesi için `scenes/levels/gunaydin_playtest.tscn` sahnesini Godot'ta açıp F6'ya bas. Bu sahne, Günaydın bölümünü mevcut lobi ve bitiş ekranıyla başlatır. Bölüm sisteminde doğrudan yüklemek için `scenes/levels/gunaydin.tscn` kullanılabilir. Oda `completed` sinyalini kapı açılınca yayınlar.
 
-Geç Kaldık'ı denemek için F5 ile oyunu başlatıp lobiden ilk bölümü seç. İlk rotada yataktan kalk, koridoru geç, antrede anahtarı al ve ön kapıdan çık. Anahtar kilide ulaşmadan düşerse görev yeniden açılır. Banyo ve mutfak daha sonra aynı eve bağlanacak.
+Geç Kaldık'ı denemek için F5 ile oyunu başlatıp lobiden ilk bölümü seç. Açılıştan sonra iki bacak komutuna birer kez bas. Koridorun solundaki banyoda yüzünü yıka ve sağdaki mutfakta simidi tabağa koy. Bu iki görev istenen sırada yapılabilir. Ardından antrede anahtarı al, ön kapıyı aç ve eşiği geç. Anahtar kilide ulaşmadan düşerse görev yeniden açılır.
 
 **Karakter notları (X1):** Sahne `res://scenes/character/character.tscn` yolunda. Dünya zemini ve tutulabilir katı gövdeler fizik katmanı 1'de, karakter parçaları katman 2'de. Elin tutabileceği gövdeleri `grabbable` grubuna ekle. Kamera, gövdeyi takip etmek için karakterin `get_camera_target()` metodunu kullanabilir. Yön girdisinde `aim.y < 0` yukarı veya ileri anlamına gelir.
 

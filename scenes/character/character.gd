@@ -6,6 +6,7 @@ const LIMB_STIFFNESS := 125.0
 const LIMB_DAMPING := 14.0
 
 @export var walking_assist := false
+var reach_target: Node3D
 
 @onready var torso: RigidBody3D = $Torso
 @onready var limbs: Array[RigidBody3D] = [$LeftLeg, $RightLeg, $LeftArm, $RightArm]
@@ -78,6 +79,10 @@ func _physics_process(_delta: float) -> void:
 			var reach := 1.0 if _actions[index] else aim.length()
 			var target := anchor + right * (side * (0.30 - 0.04 * reach) + aim.x * 0.22)
 			target += forward * (0.33 * reach) + Vector3.UP * (-aim.y * 0.42 - 0.12)
+			if _actions[index] and not _grabs.has(index) and is_instance_valid(reach_target):
+				var to_target := reach_target.global_position - anchor
+				if to_target.length_squared() < 0.92 * 0.92:
+					target = anchor + to_target.normalized() * minf(to_target.length(), 0.34)
 			_drive_limb(limb, target, Vector3.RIGHT * side, target - anchor)
 			_update_grab(index, limb.to_global(Vector3.RIGHT * side * 0.26))
 		_previous_actions[index] = _actions[index]
