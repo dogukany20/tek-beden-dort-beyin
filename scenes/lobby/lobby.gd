@@ -5,6 +5,7 @@ signal start_requested
 
 var _slots: Array[Label] = []
 var _hint: Label
+var _level_label: Label
 
 
 func _ready() -> void:
@@ -33,7 +34,7 @@ func _ready() -> void:
 	help.text = (
 		"Katılmak için işlev tuşuna bas:  Sol klavye Q  ·  Sağ klavye sağ Ctrl  ·  Kol A\n"
 		+ "Ayrılmak için:  Tab  ·  sağ Shift  ·  Kol B\n"
-		+ "Oyunda uzuv değiştirmek için:  Tab  ·  sağ Shift  ·  Kol Y    Lobiye dönmek: Esc / Kol B"
+		+ "Oyunda uzuv değiştirmek için:  Tab  ·  sağ Shift  ·  Kol Y    Duraklatmak: Esc / Kol Start"
 	)
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	help.add_theme_color_override(&"font_color", Color("aab3c5"))
@@ -54,6 +55,11 @@ func _ready() -> void:
 		slot.add_theme_font_size_override(&"font_size", 24)
 		grid.add_child(slot)
 		_slots.append(slot)
+
+	_level_label = Label.new()
+	_level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_level_label.add_theme_font_size_override(&"font_size", 26)
+	box.add_child(_level_label)
 
 	_hint = Label.new()
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -80,12 +86,35 @@ func _unhandled_input(event: InputEvent) -> void:
 			if leaving and p != null:
 				PlayerManager.leave(p)
 		InputRouter.Press.START:
-			if PlayerManager.player_count() > 0:
+			if PlayerManager.player_count() > 0 and not LevelCatalog.available().is_empty():
 				start_requested.emit()
+		InputRouter.Press.PREV:
+			_select_level(-1)
+		InputRouter.Press.NEXT:
+			_select_level(1)
 	get_viewport().set_input_as_handled()
 
 
+func _select_level(step: int) -> void:
+	var count := LevelCatalog.available().size()
+	if count > 0:
+		LevelFlow.selected_index = posmod(LevelFlow.selected_index + step, count)
+	_refresh()
+
+
 func _refresh() -> void:
+	var levels := LevelCatalog.available()
+	if levels.is_empty():
+		_level_label.text = "Hiç bölüm bulunamadı"
+	else:
+		LevelFlow.selected_index = clampi(LevelFlow.selected_index, 0, levels.size() - 1)
+		var entry: Dictionary = levels[LevelFlow.selected_index]
+		var best := LevelFlow.best_time(entry["id"])
+		var record := "   (rekor %s)" % LevelFlow.format_time(best) if best >= 0.0 else ""
+		var arrows := "◀  %s  ▶" if levels.size() > 1 else "%s"
+		_level_label.text = "Bölüm: " + arrows % entry["title"] + record
+		if levels.size() > 1:
+			_level_label.text += "\n(seçmek için sol-sağ ok / kol yön tuşları)"
 	for i in _slots.size():
 		var slot := _slots[i]
 		if i < PlayerManager.player_count():

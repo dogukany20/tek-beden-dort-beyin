@@ -3,11 +3,17 @@ extends Node
 ## Autoload adı: PlayerManager.
 
 signal players_changed
+## Bölüm sırasında bir oyuncunun kolu koptu (hold_disconnected açıkken).
+signal device_lost(player: PlayerData)
+## Kopan kol geri bağlandı ya da başka bir cihaz o oyuncunun yerini aldı.
+signal device_restored(player: PlayerData)
 
 const MAX_PLAYERS := 4
 
 ## Kaç kişi varsa uzuvlar böyle paylaşılır. Her satır bir oyuncunun uzuvları.
 ## 2 kişide çapraz dağılım (plan önerisi): biri sol kol + sağ bacak, diğeri sağ kol + sol bacak.
+## Satırların uzunluğu farklıysa (3 kişi) fazla uzuvlu satır önce kol kullanan oyuncuya verilir,
+## çünkü kolda iki çubuk var ve iki uzvu aynı anda yönetebilir.
 const LIMB_LAYOUTS := {
 	1: [[Limb.Id.LEFT_LEG, Limb.Id.RIGHT_LEG, Limb.Id.LEFT_ARM, Limb.Id.RIGHT_ARM]],
 	2: [[Limb.Id.LEFT_ARM, Limb.Id.RIGHT_LEG], [Limb.Id.RIGHT_ARM, Limb.Id.LEFT_LEG]],
@@ -16,6 +22,10 @@ const LIMB_LAYOUTS := {
 }
 
 var players: Array[PlayerData] = []
+
+## true iken (bölüm oynanırken) kolu kopan oyuncu çıkarılmaz, yeri tutulur ve
+## device_lost yayınlanır. false iken (lobide) oyuncu oyundan çıkar.
+var hold_disconnected := false
 
 
 func _ready() -> void:
@@ -75,21 +85,78 @@ func cycle_active_limb(player: PlayerData, step: int = 1) -> void:
 		players_changed.emit()
 
 
+## Kolu kopmuş oyuncular.
+func lost_players() -> Array[PlayerData]:
+	var result: Array[PlayerData] = []
+	for p in players:
+		if not p.connected:
+			result.append(p)
+	return result
+
+
+## Kolu kopmuş oyuncunun yerini başka bir cihaz alır (uzuvları aynı kalır).
+## Cihaz zaten oyundaysa false döner.
+func take_over(player: PlayerData, kind: PlayerData.DeviceKind, joy_id: int = -1) -> bool:
+	if player.connected or find_player(kind, joy_id) != null:
+		return false
+	player.device_kind = kind
+	player.joy_id = joy_id if kind == PlayerData.DeviceKind.JOYPAD else -1
+	player.connected = true
+	player.active_limb_slot = 0
+	device_restored.emit(player)
+	players_changed.emit()
+	return true
+
+
+## Lobiye dönerken kolu hâlâ kopuk olanları oyundan çıkarır.
+func drop_lost_players() -> void:
+	var before := players.size()
+	players = players.filter(func(p: PlayerData): return p.connected)
+	if players.size() != before:
+		_reassign()
+
+
 func _reassign() -> void:
-	for i in players.size():
-		var p := players[i]
-		p.index = i
-		p.limbs.clear()
-		p.active_limb_slot = 0
-		if players.size() > 0:
-			for limb in LIMB_LAYOUTS[players.size()][i]:
+	var count := players.size()
+	for i in count:
+		players[i].index = i
+		players[i].limbs.clear()
+		players[i].active_limb_slot = 0
+	if count > 0:
+		var rows: Array = LIMB_LAYOUTS[count]
+		var row_order := range(count)
+		var player_order := range(count)
+		var sizes_differ := rows.any(func(r: Array): return r.size() != rows[0].size())
+		if sizes_differ:
+			# Uzun satır önce; eşitlikte tablo sırası. Oyuncularda kol kullananlar önce; eşitlikte katılma sırası.
+			row_order.sort_custom(func(a: int, b: int) -> bool:
+				if rows[a].size() != rows[b].size():
+					return rows[a].size() > rows[b].size()
+				return a < b)
+			player_order.sort_custom(func(a: int, b: int) -> bool:
+				if players[a].is_joypad() != players[b].is_joypad():
+					return players[a].is_joypad()
+				return a < b)
+		for k in count:
+			var p := players[player_order[k]]
+			for limb in rows[row_order[k]]:
 				p.limbs.append(limb)
 	players_changed.emit()
 
 
 func _on_joy_connection_changed(device: int, connected: bool) -> void:
-	if connected:
-		return
 	var p := find_player(PlayerData.DeviceKind.JOYPAD, device)
-	if p != null:
+	if p == null:
+		return
+	if connected:
+		if not p.connected:
+			p.connected = true
+			device_restored.emit(p)
+			players_changed.emit()
+		return
+	if hold_disconnected:
+		p.connected = false
+		device_lost.emit(p)
+		players_changed.emit()
+	else:
 		leave(p)

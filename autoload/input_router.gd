@@ -9,7 +9,8 @@ const JOY_DEADZONE := 0.2
 const JOY_TRIGGER_THRESHOLD := 0.5
 
 ## Cihazdan gelen tek seferlik düğmeler (lobi ve uzuv değiştirme için).
-enum Press { NONE, ACTION, SWITCH, START, BACK }
+## RESTART: R / kol X. PREV, NEXT: sol-sağ ok / kol yön tuşları (lobide bölüm seçmek için).
+enum Press { NONE, ACTION, SWITCH, START, BACK, RESTART, PREV, NEXT }
 
 ## Klavye düzenleri. Her tuş: [fiziksel tuş kodu, konum]. Konum sağ/sol Ctrl-Shift ayrımı için.
 const _ANY := KEY_LOCATION_UNSPECIFIED
@@ -46,7 +47,7 @@ func get_command(limb: Limb.Id) -> LimbCommand:
 ## Uzuv şu an aktif olarak yönetiliyor mu (klavyede birden fazla uzvu olan oyuncu için önemli).
 func is_limb_active(limb: Limb.Id) -> bool:
 	var p := PlayerManager.owner_of(limb)
-	return p != null and _active_limbs(p).has(limb)
+	return p != null and p.connected and _active_limbs(p).has(limb)
 
 
 ## Bir giriş olayını cihaz + düğmeye çevirir. Lobi bunu kullanır.
@@ -57,6 +58,12 @@ func decode_event(event: InputEvent) -> Dictionary:
 			return {"kind": PlayerData.DeviceKind.KEYBOARD_LEFT, "joy_id": -1, "button": Press.START}
 		if event.physical_keycode == KEY_ESCAPE:
 			return {"kind": PlayerData.DeviceKind.KEYBOARD_LEFT, "joy_id": -1, "button": Press.BACK}
+		if event.physical_keycode == KEY_R:
+			return {"kind": PlayerData.DeviceKind.KEYBOARD_LEFT, "joy_id": -1, "button": Press.RESTART}
+		if event.physical_keycode == KEY_LEFT:
+			return {"kind": PlayerData.DeviceKind.KEYBOARD_RIGHT, "joy_id": -1, "button": Press.PREV}
+		if event.physical_keycode == KEY_RIGHT:
+			return {"kind": PlayerData.DeviceKind.KEYBOARD_RIGHT, "joy_id": -1, "button": Press.NEXT}
 		for kind in KEYBOARD_LAYOUTS:
 			var layout: Dictionary = KEYBOARD_LAYOUTS[kind]
 			if _key_matches(event, layout["action"]):
@@ -74,6 +81,12 @@ func decode_event(event: InputEvent) -> Dictionary:
 				button = Press.START
 			JOY_BUTTON_B, JOY_BUTTON_BACK:
 				button = Press.BACK
+			JOY_BUTTON_X:
+				button = Press.RESTART
+			JOY_BUTTON_DPAD_LEFT:
+				button = Press.PREV
+			JOY_BUTTON_DPAD_RIGHT:
+				button = Press.NEXT
 		if button != Press.NONE:
 			return {"kind": PlayerData.DeviceKind.JOYPAD, "joy_id": event.device, "button": button}
 	return {}
@@ -138,6 +151,8 @@ func _active_limbs(p: PlayerData) -> Array[Limb.Id]:
 
 
 func _read_player(p: PlayerData) -> void:
+	if not p.connected:
+		return
 	var active := _active_limbs(p)
 	if p.device_kind == PlayerData.DeviceKind.JOYPAD:
 		# Sol çubuk + LB/LT/A ilk uzvu, sağ çubuk + RB/RT ikinci uzvu yönetir.

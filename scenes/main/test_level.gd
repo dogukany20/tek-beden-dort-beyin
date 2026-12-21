@@ -1,9 +1,8 @@
 extends Node3D
 ## Geliştirme için basit test odası: zemin, ışık, kamera ve bir karakter.
-## Bölüm sözleşmesini gösterir: `completed` sinyali yayınlanınca bölüm biter.
-## Ekranın sol üstünde her uzva giden komutu yazar. F1: bölümü bitmiş say.
-
-signal completed
+## Bölüm sözleşmesini gösterir: yeşil alana (GoalArea) girince ya da F1'e basınca
+## LevelFlow.complete() çağrılır ve bölüm biter.
+## Ekranın sol üstünde her uzva giden komutu yazar.
 
 var _overlay: Label
 
@@ -18,7 +17,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	var lines: PackedStringArray = ["Test odası  ·  F1: bölümü bitir  ·  Esc: lobi", ""]
+	var lines: PackedStringArray = ["Test odası  ·  yeşil alana gir ya da F1: bölümü bitir  ·  Esc: duraklat", ""]
 	for limb in Limb.ALL:
 		var cmd := InputRouter.get_command(limb)
 		var p := PlayerManager.owner_of(limb)
@@ -31,4 +30,4 @@ func _process(_delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F1:
-		completed.emit()
+		LevelFlow.complete()
