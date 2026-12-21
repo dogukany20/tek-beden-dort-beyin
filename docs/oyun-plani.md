@@ -9,9 +9,80 @@ Aşağıdakiler sen, Codex ve Claude arasında netleşti. Belgenin geri kalanın
 - **Motor ve dil:** Godot 4, GDScript.
 - **Tür:** Fizik tabanlı, 4 kişilik co-op.
 - **Tema:** Gündelik hayatın absürt zorlukları.
-- **İlk prototip:** Yataktan kalkıp kapıyı açmak (Günaydın bölümü).
+- **İlk prototip:** “İlk gün: Geç Kaldık!” evi. Önce yatak odası, koridor ve antre, sonra banyo ve mutfak.
 - **İş bölümü:** Codex fizik, uzuv kontrolleri, bölüm tasarımı ve arayüz. Claude oyun mimarisi ve multiplayer. Kod incelemesi ikisinde, son karar sende.
 - **Görünüm:** 3D (21 Aralık’ta karar verildi). Bilgisayar zayıf olabileceği için sade low-poly görünüm ve az fizik parçası kullanılacak, ayrıntılar “3D’yi hafif tutmak” bölümünde.
+
+## İlk gün: Geç Kaldık!
+
+Dört oyuncu, bir beden. Alarm çalıyor, karakter uyanıyor ve sabah rutinini bitirip evden çıkmaya çalışıyor. Ev tek parça ve bütün gün odalar arasında yürüyerek, tek bir kesintisiz bölüm olarak oynanıyor. Senaryoyu Codex yazdı, doğukan 21 Aralık 2026’da kesinleştirdi.
+
+**Kesinleşen kararlar:**
+
+- **Tek bölüm:** Ev baştan sona kesintisiz. Odalar ayrı bölüm değil.
+- **Kamera:** Açılış birinci şahıs bir ara sahne. Ardından kamera kendiliğinden üçüncü şahsa geçer ve oyuncular oynamaya başlar.
+- **Tema:** Ev ve her şey tamamen Türk.
+- **Süre:** Rekor için tutulur. Süre dolunca oyun kesilmez.
+
+### Açılış (otomatik)
+
+Ekran karanlıkken alarm duyulur. Gözler açılır, karakter sola dönüp komodindeki alarmı susturur. Saat 08.47. Karakter başını tekrar tavana çevirince ekrana “Bugün yapılacaklar” listesi gelir. Liste köşeye küçülür, kamera üçüncü şahsa geçer ve dört oyuncu aynı anda kontrolü alır. Açılış ilk oynayışta yaklaşık 7 saniye sürer, tekrar oynayışta atlanabilir.
+
+### Görevler
+
+| Görev | Oyuncular ne yapıyor | Listeye ne zaman tik atılıyor |
+| --- | --- | --- |
+| Yataktan kalk | İki bacak sırayla hareket ediyor, kollar yatak kenarından destek alabiliyor | Karakter ayakları üzerinde yataktan ayrıldığında |
+| Yüzünü yıka | Bir el musluğu açıyor, diğer el suya uzanıyor, bacaklar bedeni lavabonun önünde tutuyor | Su açıkken el ıslanıp yüze değdiğinde |
+| Kahvaltıyı hazırla | İki dilim ekmeği tezgâhtan tabağa koyuyorlar, düşeni yerden alabiliyorlar | İki dilim aynı anda tabakta olduğunda |
+| Anahtarını al | Antreye dönüp anahtarı askıdan alıyorlar | Anahtar tutulduğunda. Düşerse liste “Anahtarı geri al” diyor |
+| Evden çık | Bir el anahtarı kilide getiriyor, diğer el kapı kolunu indiriyor, bacaklar eşikten geçiriyor | Önceki görevler bitip karakter dışarı adım attığında |
+
+Yataktan kalktıktan sonra banyo ve mutfak istenen sırada yapılabilir. Saat hikâyedeki telaşı verir.
+
+### Evin oda planı
+
+```text
+┌──────────────────┬───────────────────┐
+│ YATAK ODASI      │ BANYO             │
+│ Komodin · Yatak  │ Ayna · Lavabo     │
+│         Kapı ────┤ Kapı              │
+├──────────────────┴──────┬────────────┤
+│ KORİDOR                 │ MUTFAK     │
+│ Yatak → Banyo → Antre   │ Tezgâh     │
+│                    Kapı ┤ Ekmek·Tabak│
+├─────────────────────────┴────────────┤
+│ ANTRE                                │
+│ Anahtar askısı       Kilit · Ön kapı │
+└──────────────────────────────┬───────┘
+                               ↓
+                            DIŞARI
+```
+
+- **Yatak odası** kalkışı öğretir. Komodin açılışta gözlerin sola dönmesiyle görünür. Yatak ile kapı arasında toparlanacak boşluk vardır.
+- **Koridor** evin omurgasıdır. İlk dönüş geniş tutulur, oyuncular kamerayı ve yürümeyi öğrenirken kapı pervazına sıkışmaz.
+- **Banyo ve mutfak** farklı el hareketlerini sınar. Lavaboya önden yaklaşılır. Tezgâhta düşen nesneye geri uzanacak yer bırakılır.
+- **Antre** iki eli birlikte ister. Anahtar askısı kapının yanında ve göz hizasının biraz altındadır.
+- **Türk evi:** İlk haritada her şey basit bloklardan. Dekor sonra gelir, örneğin yatak başında terlik, antrede ayakkabılık, mutfakta çaydanlık.
+
+### İş bölümü
+
+| Alan | Kim |
+| --- | --- |
+| Lobi, oyuncu ve cihaz yönetimi, klavye ve oyun kolu girişleri | Claude |
+| Duraklatma, yeniden başlatma, süre ve bitiş akışı (`LevelFlow`), ana oyun döngüsü | Claude |
+| Açılışta oyuncu komutlarını kapalı tutup açılış bitince `InputRouter`’ı açan bağlantı | Claude |
+| Açılış ara sahnesi, birinci şahıstan üçüncü şahsa geçen kamera | Codex |
+| Dört uzvun fizik kontrolleri | Codex |
+| Yapılacaklar listesi, görevlerin tamamlanması, ön kapıdan çıkınca `LevelFlow.complete()` | Codex |
+| Evin bloklarla kurulumu ve oda etkileşimleri | Codex |
+| Deneme oyunu ve son karar | doğukan |
+
+### İlk ortak teslim
+
+1. Yatak odası, koridor ve antreyi bağla. Akış: göz açma, alarmı susturma, liste, kontrolü alma, yataktan kalkma, anahtarla evden çıkma. İki klavye oyuncusuyla oyna.
+2. Banyo ve mutfağı aynı haritaya ekle, dört oyuncuyla sına.
+3. Son görselleri ve dekoru bu oynanış doğrulandıktan sonra tasarla.
 
 ## Temel kural
 
@@ -23,7 +94,7 @@ Ekranda tek bir karakter var ve her oyuncu onun yalnızca bir uzvunu yönetiyor.
 - **Tek beden olmasının büyük avantajı:** Kamera tek bir karakteri kendi kendine takip ediyor, kimse kamerayı yönetmiyor. Bölünmüş ekran yok, oyuncuların birbirinden uzaklaşma sorunu yok. Bu, yeni başlayan biri için işi çok kolaylaştırır.
 - **Oyuncu düzeni (öneri):** Ana mod 4 kişilik ve herkes tek bir uzuv yönetiyor: Oyuncu 1 sol bacak, Oyuncu 2 sağ bacak, Oyuncu 3 sol kol, Oyuncu 4 sağ kol. 2 ya da 3 kişi oynanırsa bazı oyuncular iki uzuv alır. 2 kişide çapraz dağılım (sol kol + sağ bacak) daha komik olabilir, denemek lazım.
 
-**Senaryo (öneri):** Tema gündelik hayatın absürt zorlukları. Bir seçenek olarak oyun bir cerrahın tek bir kötü gününü anlatabilir. Sabah yataktan kalkıyor, kahvaltı yapıyor, işe geç kalıyor ve günün sonunda ameliyata giriyor. Bölümler bu günün sahneleri. Hikâye hafif ve komik kalıyor, oyuncuya sadece “sıradaki iş ne” bilgisini veriyor. Bu fikir Codex’ten geldi, isim önerisi olarak “Cerrahın Kötü Günü” diyebiliriz.
+**Senaryo (öneri):** Tema gündelik hayatın absürt zorlukları. Uzun vadede oyun bir cerrahın tek bir kötü gününü anlatabilir, Geç Kaldık! de bunun ilk perdesi olur. Sabah yataktan kalkıyor, kahvaltı yapıyor, işe geç kalıyor ve günün sonunda ameliyata giriyor. Bölümler bu günün sahneleri. Hikâye hafif ve komik kalıyor, oyuncuya sadece “sıradaki iş ne” bilgisini veriyor. Bu fikir Codex’ten geldi, isim önerisi olarak “Cerrahın Kötü Günü” diyebiliriz.
 
 ## Kontroller
 
@@ -96,7 +167,7 @@ Prototipin tek amacı tek bir soruyu cevaplamak: iki kişi bu karakteri 10 dakik
 - 4 ayrı uzuv kontrolü, ilk günden itibaren. Kod 4 oyuncuya göre yazılır.
 - Testler önce 2 kişiyle tek klavyede (her biri iki uzuv), sonra 4 kişiyle oyun kollarında.
 - Tutunma ve itme işlevleri.
-- Tek oda: Günaydın. Yataktan kalk, odada yürü, kapı kolunu tutup kapıyı aç.
+- Geç Kaldık! evi, bloklarla. Ayrıntı “İlk gün: Geç Kaldık!” bölümünde.
 - Düşünce kontrol noktasından yeniden doğma.
 - Bölüm sonunda süre ve düşme sayısı.
 
