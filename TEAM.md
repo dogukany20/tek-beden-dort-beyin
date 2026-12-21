@@ -83,12 +83,12 @@ enum Id { LEFT_LEG = 0, RIGHT_LEG = 1, LEFT_ARM = 2, RIGHT_ARM = 3 }
 | Cihaz | Yön | İşlev | Uzuv değiştir / lobide ayrıl |
 | --- | --- | --- | --- |
 | Sol klavye | WASD | Q | Tab |
-| Sağ klavye | Ok tuşları | Sağ Ctrl | Sağ Shift |
+| Sağ klavye | Ok tuşları | Nokta (.): TR Q klavyede sağ Shift'in solu, ABD'de "/" (yedek: sağ Ctrl, sayı takımı 0) | Sağ Shift |
 | Kol | Sol çubuk → 1. uzuv, sağ çubuk → 2. uzuv | LB/LT/A → 1. uzuv, RB/RT → 2. uzuv | Y (lobide ayrılmak: B) |
 
 | Nerede | Ne | Klavye | Kol |
 | --- | --- | --- | --- |
-| Lobi | Katıl | İşlev tuşu (Q / sağ Ctrl) | A |
+| Lobi | Katıl | İşlev tuşu (Q / nokta . / sağ Ctrl) | A |
 | Lobi | Bölüm seç | Sol-sağ ok | Yön tuşları |
 | Lobi | Başlat | Enter / Boşluk | Start |
 | Bölüm | Duraklat | Esc / Enter | Start (B duraklatmaz, işlev tuşlarına yakın) |

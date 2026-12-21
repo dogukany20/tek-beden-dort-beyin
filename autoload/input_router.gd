@@ -13,6 +13,10 @@ const JOY_TRIGGER_THRESHOLD := 0.5
 enum Press { NONE, ACTION, SWITCH, START, BACK, RESTART, PREV, NEXT }
 
 ## Klavye düzenleri. Her tuş: [fiziksel tuş kodu, konum]. Konum sağ/sol Ctrl-Shift ayrımı için.
+## Bir işe birden fazla tuş verilebilir: [[kod, konum], [kod, konum], ...] (herhangi biri yeter).
+## Fiziksel kodlar ABD klavyesindeki yere göredir: KEY_SLASH, Türkçe Q klavyede sağ Shift'in
+## hemen solundaki "." tuşudur (ABD'de "/"). Çoğu laptopta sağ Ctrl olmadığı için sağ oyuncunun
+## ana işlev tuşu bu; sağ Ctrl ve sayı tuş takımı 0 da çalışır.
 const _ANY := KEY_LOCATION_UNSPECIFIED
 const KEYBOARD_LAYOUTS := {
 	PlayerData.DeviceKind.KEYBOARD_LEFT: {
@@ -21,7 +25,8 @@ const KEYBOARD_LAYOUTS := {
 	},
 	PlayerData.DeviceKind.KEYBOARD_RIGHT: {
 		"up": [KEY_UP, _ANY], "down": [KEY_DOWN, _ANY], "left": [KEY_LEFT, _ANY], "right": [KEY_RIGHT, _ANY],
-		"action": [KEY_CTRL, KEY_LOCATION_RIGHT], "switch": [KEY_SHIFT, KEY_LOCATION_RIGHT],
+		"action": [[KEY_SLASH, _ANY], [KEY_CTRL, KEY_LOCATION_RIGHT], [KEY_KP_0, _ANY]],
+		"switch": [KEY_SHIFT, KEY_LOCATION_RIGHT],
 	},
 }
 
@@ -190,8 +195,16 @@ func _key_id(code: int, location: int) -> String:
 	return "%d:%d" % [code, location]
 
 
+## Tek tuş [kod, konum] mu, yoksa tuş listesi [[kod, konum], ...] mi?
+func _specs(spec: Array) -> Array:
+	return spec if spec[0] is Array else [spec]
+
+
 func _key_down(spec: Array) -> bool:
-	return _pressed_keys.has(_key_id(spec[0], spec[1]))
+	for s in _specs(spec):
+		if _pressed_keys.has(_key_id(s[0], s[1])):
+			return true
+	return false
 
 
 func _key_strength(spec: Array) -> float:
@@ -199,6 +212,7 @@ func _key_strength(spec: Array) -> float:
 
 
 func _key_matches(event: InputEventKey, spec: Array) -> bool:
-	if event.physical_keycode != spec[0]:
-		return false
-	return spec[1] == _ANY or event.location == spec[1]
+	for s in _specs(spec):
+		if event.physical_keycode == s[0] and (s[1] == _ANY or event.location == s[1]):
+			return true
+	return false
