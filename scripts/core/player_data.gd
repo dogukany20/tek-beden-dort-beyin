@@ -20,6 +20,8 @@ var joy_id: int = -1
 var limbs: Array[Limb.Id] = []
 ## Klavyede birden fazla uzuv varsa şu an hangisi kontrol ediliyor (limbs içindeki sıra).
 var active_limb_slot: int = 0
+## Kolun bağlantısı bölüm ortasında koptuysa false. Bu sırada uzuvları boşta kalır.
+var connected: bool = true
 
 
 func display_name() -> String:
@@ -38,6 +40,10 @@ func device_name() -> String:
 			return "Klavye (sağ)"
 		_:
 			return "Kol %d" % (joy_id + 1)
+
+
+func is_joypad() -> bool:
+	return device_kind == DeviceKind.JOYPAD
 
 
 func same_device(kind: DeviceKind, p_joy_id: int) -> bool:

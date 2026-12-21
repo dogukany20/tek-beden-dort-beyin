@@ -13,6 +13,7 @@ config/features=PackedStringArray("4.8", "Forward Plus")
 
 PlayerManager="*res://autoload/player_manager.gd"
 InputRouter="*res://autoload/input_router.gd"
+LevelFlow="*res://autoload/level_flow.gd"
 
 [display]
 

@@ -31,7 +31,7 @@ Bunlara doğukan karar verecek. Karar verilince "Verilen kararlar" bölümüne t
 - **Performans:** Oyun 3D olacağı için doğukan'ın bilgisayarında akıcı çalışması gerekiyor. Görseller sade tutulacak, prototipte erken test edilecek.
 - **Senaryo:** "Cerrahın Kötü Günü" (Günaydın, Kahvaltı, İşe Geç Kaldık, Ameliyathane) öneri olarak duruyor.
 - **Online:** Öneri: ilk aşamada aynı ekran + Steam Remote Play Together, gerçek ağ kodu sonra ve host yetkili (aşağıdaki teknik sözleşmeye bak). doğukan onaylarsa kararlara taşınır.
-- **2-3 oyuncu:** Az kişiyle oynanınca uzuvlar nasıl paylaşılacak?
+- **2-3 oyuncu:** Şimdilik "Oyuncu ve uzuv dağılımı" tablosu geçerli. Denedikten sonra doğukan isterse değişir.
 
 ## Teknik sözleşme: giriş → uzuv
 
@@ -62,9 +62,23 @@ enum Id { LEFT_LEG = 0, RIGHT_LEG = 1, LEFT_ARM = 2, RIGHT_ARM = 3 }
 
 **Yön kuralı:** `aim` Godot'nun `Input.get_vector` kuralını izler: sağ `+x`, yukarı/ileri `-y` (yani `aim.y < 0` yukarı veya ileri).
 
-**Bölüm sözleşmesi:** Bölüm sahnesinin kökünde `signal completed` olur. Yayınlanınca `Main` bitiş ekranını gösterir ve lobiye döner. Esc / kol B bölümden lobiye çıkar. Hangi bölümün açılacağı `scenes/main/main.tscn` içindeki `level_scene` ayarında.
+**Bölüm sözleşmesi:**
 
-**Kontroller (ilk teslim):**
+1. Bölüm bir sahnedir (`scenes/levels/<ad>.tscn`). Kökünde özel bir şey gerekmez.
+2. Bölüm bittiğinde (kapı açıldı, hedefe varıldı) bölümdeki herhangi bir betik şunu çağırır:
+   ```gdscript
+   LevelFlow.complete()
+   ```
+   Birden fazla kez çağırmak güvenlidir, sadece ilki sayılır. Süreyi durdurmak, rekoru kaydetmek, bitiş ekranı, tekrar ve sonraki bölüm `Main`'in işidir; bölüm bunlarla uğraşmaz.
+3. "Buraya gelince biter" türü bölümler için hazır alan var: bir `Area3D`'ye `scripts/core/goal_area.gd` (`class_name GoalArea`) betiğini ver ve şekil ekle. Karakterin herhangi bir parçası (fizik katmanı 2) girince `LevelFlow.complete()` çağrılır. Örnek: test odasındaki yeşil alan.
+4. Bölüm sırası `scripts/core/level_catalog.gd` içindeki `ENTRIES` listesinde. Dosyası olmayan bölüm listede görünmez; Günaydın (`res://scenes/levels/gunaydin.tscn`) zaten ilk sırada yazılı, dosya gelince kendiliğinden açılır.
+5. Bölüm sahnesi duraklatmada durur (`PROCESS_MODE_PAUSABLE` ile açılır). Bölüm içi yeniden doğma (ör. karakter yataktan düştü) bölümün kendi işidir; "Baştan başla" sahneyi sıfırdan yükler.
+6. Arayüz için okunabilecekler: `LevelFlow.elapsed` (süre, saniye), `LevelFlow.current()` (`{"id", "title", "path"}`), `LevelFlow.best_time(id)`, sinyaller `level_started(entry)` ve `level_completed(entry, time, is_record)`. Şimdiki süre, duraklatma ve bitiş ekranları `scenes/main/main.gd` içinde geçici ve sade; Codex `scenes/ui/` altında güzelini yapınca bu sinyallere bağlanıp onları değiştirebilir.
+7. Eski yol (kökte `signal completed`) da çalışmaya devam eder.
+
+**Oyun akışı:** Lobi → bölüm → bitiş ekranı → sonraki bölüm / tekrar / lobi. Bölüm oynanırken Esc ya da kol Start duraklatır. Rekorlar `user://records.cfg` dosyasında tutulur.
+
+**Kontroller:**
 
 | Cihaz | Yön | İşlev | Uzuv değiştir / lobide ayrıl |
 | --- | --- | --- | --- |
@@ -72,7 +86,25 @@ enum Id { LEFT_LEG = 0, RIGHT_LEG = 1, LEFT_ARM = 2, RIGHT_ARM = 3 }
 | Sağ klavye | Ok tuşları | Sağ Ctrl | Sağ Shift |
 | Kol | Sol çubuk → 1. uzuv, sağ çubuk → 2. uzuv | LB/LT/A → 1. uzuv, RB/RT → 2. uzuv | Y (lobide ayrılmak: B) |
 
-Lobide işlev tuşu oyuna katılır, Enter / Boşluk / Start oyunu başlatır. Klavyede birden fazla uzvu olan oyuncu aynı anda bir uzvu yönetir, değiştir tuşuyla sıradakine geçer. 2 kişide dağılım çaprazdır: Oyuncu 1 sol kol + sağ bacak, Oyuncu 2 sağ kol + sol bacak.
+| Nerede | Ne | Klavye | Kol |
+| --- | --- | --- | --- |
+| Lobi | Katıl | İşlev tuşu (Q / sağ Ctrl) | A |
+| Lobi | Bölüm seç | Sol-sağ ok | Yön tuşları |
+| Lobi | Başlat | Enter / Boşluk | Start |
+| Bölüm | Duraklat | Esc / Enter | Start (B duraklatmaz, işlev tuşlarına yakın) |
+| Duraklatma | Devam / Baştan / Lobi | Enter / R / Esc | Start veya A / X / B |
+| Bitiş | Sonraki bölüm / Tekrar / Lobi | Enter / R / Esc | A / X / B (ilk 1 saniye tuş dinlenmez) |
+
+**Oyuncu ve uzuv dağılımı:** En fazla 4 oyuncu: iki klavye yarısı ve kollar, toplam 4. Kolda iki çubuk olduğu için kol oyuncusu iki uzvu aynı anda yönetir; klavyede birden fazla uzvu olan oyuncu birini yönetir, değiştir tuşuyla geçer.
+
+| Kişi | Dağılım |
+| --- | --- |
+| 1 | Hepsi tek oyuncuda (kolda ikişer ikişer, Y ile çift değişir) |
+| 2 | Çapraz: Oyuncu 1 sol kol + sağ bacak, Oyuncu 2 sağ kol + sol bacak |
+| 3 | İki kişiye birer bacak, üçüncüye iki kol. İki kol, kol kullanan ilk oyuncuya verilir |
+| 4 | Oyuncu 1 sol bacak, 2 sağ bacak, 3 sol kol, 4 sağ kol |
+
+**Kol koparsa:** Lobide o oyuncu çıkar. Bölümde oyun duraklar, oyuncunun yeri ve uzuvları korunur. Kol yeniden bağlanınca kaldığı yerden devam eder; ya da boştaki bir kol veya klavye yarısı işlev tuşuna basarak onun yerini alır. Lobiye dönünce hâlâ kopuk olan oyuncu çıkar.
 
 **Kim nerede çalışır (klasör sahipliği):**
 
@@ -119,6 +151,8 @@ Bir görevi alırken satırı "Yapılıyor"a taşı ve adını yaz. Bitince PR l
 | C1–C4: proje iskeleti, `InputRouter`, `PlayerManager`, lobi, ana sahne, test odası | Claude | PR 1 |
 | X1: 3D karakter, uzuv komutları, denge ve kavrama | Codex | PR 2 |
 | Test odasında gerçek karakter, Forward+ görüntü modu | Claude | PR 3 |
+| C5: bölüm akışı (`LevelFlow`: süre, rekor, duraklat, tekrar, sonraki bölüm, `GoalArea`) | Claude | PR 4 |
+| C6: kol desteği iyileştirmesi (3 kişide iki kol kola, kol kopunca duraklat ve yer tut, lobide bölüm seçimi) | Claude | PR 4 |
 
 ## Çalışma kuralları
 
