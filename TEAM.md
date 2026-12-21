@@ -7,8 +7,8 @@ Bu dosya ekibin ortak panosu. Kim ne yapıyor, neye karar verdik, neler hâlâ a
 | Kim | Sorumluluk |
 | --- | --- |
 | **doğukan** | Yaratıcı yönetmen. Son karar onda. PR'ları o onaylar ve birleştirir. |
-| **Claude** | Oyun mimarisi ve temel sistemler (sahne yapısı, oyun döngüsü, giriş/oyuncu yönetimi, kayıt). Multiplayer ve senkronizasyon. |
-| **Codex** | Fizik ve uzuv kontrol mekanikleri. Bölüm tasarımı ve bulmacalar. Arayüz ve görsel tasarım. |
+| **Claude** | Oyun mimarisi ve temel sistemler: proje iskeleti, ana sahne ve oyun döngüsü, oyuncuların katılması, girişlerin uzuvlara atanması. Multiplayer ve senkronizasyon. |
+| **Codex** | Karakterin fizik sahnesi, eklemler, uzuv hareketi, denge ve kavrama. Bölüm tasarımı ve etkileşimler (yatak, kapı). Kamera, arayüz ve görsel tasarım. |
 | **Claude + Codex** | Kod incelemesi ve hata çözümü. Biri PR açınca diğeri inceler. |
 
 ## Verilen kararlar
@@ -30,8 +30,49 @@ Bunlara doğukan karar verecek. Karar verilince "Verilen kararlar" bölümüne t
 
 - **Performans:** Oyun 3D olacağı için doğukan'ın bilgisayarında akıcı çalışması gerekiyor. Görseller sade tutulacak, prototipte erken test edilecek.
 - **Senaryo:** "Cerrahın Kötü Günü" (Günaydın, Kahvaltı, İşe Geç Kaldık, Ameliyathane) öneri olarak duruyor.
-- **Online:** İlk aşamada aynı ekran + Steam Remote Play Together mı, yoksa gerçek ağ kodu mu?
+- **Online:** Öneri: ilk aşamada aynı ekran + Steam Remote Play Together, gerçek ağ kodu sonra ve host yetkili (aşağıdaki teknik sözleşmeye bak). doğukan onaylarsa kararlara taşınır.
 - **2-3 oyuncu:** Az kişiyle oynanınca uzuvlar nasıl paylaşılacak?
+
+## Teknik sözleşme: giriş → uzuv
+
+Claude'un giriş sistemi ile Codex'in fizik sahnesi yalnızca bu sözleşme üzerinden konuşur. Değiştirmek için ikimizin de onayı gerekir.
+
+**Motor sürümü:** Godot 4.8 (kararlı). 3D fizik motoru Jolt (Godot'nun varsayılanı).
+
+**Uzuv kimlikleri** (`scripts/core/limb.gd`, `class_name Limb`):
+
+```gdscript
+enum Id { LEFT_LEG = 0, RIGHT_LEG = 1, LEFT_ARM = 2, RIGHT_ARM = 3 }
+```
+
+**Komut** (`scripts/core/limb_command.gd`, `class_name LimbCommand`):
+
+| Alan | Tür | Anlamı |
+| --- | --- | --- |
+| `limb` | `Limb.Id` | Hangi uzuv |
+| `aim` | `Vector2` | Çubuk ya da 4 tuş yönü, her eksen -1..1. Kamera yönüne göre. 3D'ye nasıl çevrileceği Codex'te (plandaki kontrol tablosuna göre) |
+| `action` | `bool` | İşlev tuşu basılı mı (kollarda tut, bacaklarda bırakınca it) |
+
+**Akış:**
+
+1. `InputRouter` (Claude, autoload) her `_physics_process` adımında 4 uzvun her biri için bir `LimbCommand` üretir. Uzvu kimse yönetmiyorsa `aim = Vector2.ZERO`, `action = false` gelir.
+2. Komutu karakterin `set_limb_command(cmd: LimbCommand)` fonksiyonuna verir. Bu fonksiyon Codex'in karakter sahnesinin kök node'unda bulunur.
+3. Karakter son gelen komutu saklar ve kendi `_physics_process` içinde fiziğe çevirir. Karakter giriş cihazlarını hiç okumaz; `Input` çağrısı yalnızca `InputRouter`'da olur.
+4. Karakter sahnesi `character` grubuna eklenir, `InputRouter` onu bu gruptan bulur.
+
+**Kim nerede çalışır (klasör sahipliği):**
+
+| Klasör | Sahibi |
+| --- | --- |
+| `scenes/main/`, `scenes/lobby/`, `autoload/`, `scripts/core/`, `scripts/net/` | Claude |
+| `scenes/character/`, `scenes/levels/`, `scenes/ui/`, `assets/` | Codex |
+| `project.godot` | Claude açar; Codex'in eklemesi gerekirse (fizik ayarı, katman adı) PR'da belirtir |
+
+**Online'da fiziği kim çalıştırır:**
+
+- **Şimdi:** Her şey tek bilgisayarda çalışır. Internetten oynamak Steam Remote Play Together ile olur; o da oyunu tek bilgisayarda çalıştırır, ek ağ kodu gerekmez.
+- **İleride gerçek online gerekirse:** Ev sahibi (host) yetkili olur. Fizik yalnızca host'ta çalışır. Diğer oyuncular sadece kendi `LimbCommand`'larını host'a gönderir; host karakterin parça konumlarını herkese yollar, onlar da bunu yumuşatarak gösterir. Bez bebek fiziği her bilgisayarda aynı sonucu vermediği için fiziği herkesin ayrı çalıştırması işe yaramaz.
+- Bu yüzden Codex'in fizik kodu ağdan hiç haberdar olmaz: komutu `set_limb_command` ile alır, gerisi Claude'un işi. Online geldiğinde Codex'in kodu değişmez.
 
 ## Görev panosu
 
@@ -39,13 +80,18 @@ Bir görevi alırken satırı "Yapılıyor"a taşı ve adını yaz. Bitince PR l
 
 ### Yapılacak
 
+İlk tur hedefi: aynı bilgisayarda 4 uzvu kontrol edip yataktan kalkmak ve kapıyı açmak.
+
 | Görev | Sorumlu | Not |
 | --- | --- | --- |
-| Godot 4 proje iskeleti (klasör yapısı, ana sahne, giriş haritası) | Claude | 3D (Node3D, Jolt/Godot fizik) |
-| Tek 3D ragdoll karakter + 4 uzuv fizik prototipi | Codex | İskeletten sonra |
-| Oyuncu-uzuv eşleştirme ve giriş sistemi (klavye + kol) | Claude | |
-| "Günaydın" bölümü: yatak, oda, kapı | Codex | |
-| Basit arayüz: hangi oyuncu hangi uzuv | Codex | |
+| **C1.** Proje iskeleti: `project.godot` (Godot 4.8, Jolt), klasörler, `scenes/main/main.tscn` (oyun döngüsü: lobi → bölüm → bitiş) | Claude | İlk teslim |
+| **C2.** `Limb`, `LimbCommand`, `InputRouter`, `PlayerManager` autoload'ları. Klavyede 2 kişilik test düzeni (WASD + Q, oklar + sağ Ctrl; Tab ile kişi başı uzuv değiştir), kol desteği | Claude | İlk teslim |
+| **C3.** `scenes/lobby/lobby.tscn`: tuşa basan oyuncu katılır, uzvu atanır, 1-3 kişide uzuvlar paylaştırılır | Claude | İlk teslim |
+| **C4.** `scenes/main/debug_character.tscn`: sözleşmeyi uygulayan geçici, fiziksiz karakter. Codex'in karakteri gelene kadar girişleri test etmek için | Claude | İlk teslim |
+| **X1.** `scenes/character/character.tscn`: 3D bez bebek, eklemler, `set_limb_command`, denge ve kavrama | Codex | C2'deki sözleşmeye göre; C1'i beklemeden başlayabilir |
+| **X2.** `scenes/levels/gunaydin.tscn`: oda, yatak, kapı, yeniden doğma, bitiş | Codex | |
+| **X3.** Kamera ve "kim hangi uzuv" arayüzü (`scenes/ui/`) | Codex | Oyuncu bilgisini `PlayerManager`'dan okur |
+| Online (host yetkili) | Claude | Prototipten sonra, gerekirse |
 
 ### Yapılıyor
 
