@@ -34,6 +34,13 @@ func get_camera_target() -> Vector3:
 	return torso.global_position
 
 
+func is_holding(body: PhysicsBody3D) -> bool:
+	for joint in _grabs.values():
+		if is_instance_valid(joint) and joint.get_node_or_null(joint.node_b) == body:
+			return true
+	return false
+
+
 func _physics_process(_delta: float) -> void:
 	var right := Vector3.RIGHT
 	var forward := Vector3.FORWARD
@@ -115,6 +122,9 @@ func _update_grab(index: int, hand: Vector3) -> void:
 	for hit in hits:
 		var body := hit.collider as PhysicsBody3D
 		if body == null or not body.is_in_group(&"grabbable"):
+			continue
+		var grip_point := body.get_node_or_null("GripPoint") as Marker3D
+		if grip_point and grip_point.global_position.distance_to(hand) > GRAB_RADIUS:
 			continue
 		joint = PinJoint3D.new()
 		joint.position = to_local(hand)
