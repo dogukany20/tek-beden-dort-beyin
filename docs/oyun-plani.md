@@ -38,7 +38,7 @@ Ekran karanlıkken alarm duyulur. Gözler açılır, karakter sola dönüp komod
 | Anahtarını al | Antreye dönüp anahtarı askıdan alıyorlar | Anahtar tutulduğunda. Düşerse liste “Anahtarı geri al” diyor |
 | Evden çık | Bir el anahtarı kilide getiriyor, diğer el kapı kolunu indiriyor, bacaklar eşikten geçiriyor | Önceki görevler bitip karakter dışarı adım attığında |
 
-Yataktan kalktıktan sonra banyo ve mutfak istenen sırada yapılabilir. Saat hikâyedeki telaşı verir.
+Yataktan kalktıktan sonra banyo, mutfak ve antreye istenen sırada gidilebilir. Anahtar ön kapının kilidini açar. Banyo ve mutfak görevleri de tamamlandığında ekip dışarı çıkarak günü bitirir. Dört oyuncu ait oldukları uzuvları aynı anda ve bölüm boyunca yönetir. Kimin ne zaman hareket edeceğini ve hangi odaya gidileceğini ekip konuşarak belirler. Saat hikâyedeki telaşı verir.
 
 ### Evin oda planı
 
