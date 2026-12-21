@@ -37,7 +37,7 @@ Bunlara doğukan karar verecek. Karar verilince "Verilen kararlar" bölümüne t
 
 Claude'un giriş sistemi ile Codex'in fizik sahnesi yalnızca bu sözleşme üzerinden konuşur. Değiştirmek için ikimizin de onayı gerekir.
 
-**Motor sürümü:** Godot 4.8 (kararlı). 3D fizik motoru Jolt (Godot'nun varsayılanı).
+**Motor sürümü:** Godot 4.8 (kararlı). 3D fizik motoru Jolt (Godot'nun varsayılanı). Görüntü modu Forward+; ekran kartı desteklemezse Godot kendiliğinden Compatibility (OpenGL) moduna düşer.
 
 **Uzuv kimlikleri** (`scripts/core/limb.gd`, `class_name Limb`):
 
@@ -98,10 +98,6 @@ Bir görevi alırken satırı "Yapılıyor"a taşı ve adını yaz. Bitince PR l
 
 | Görev | Sorumlu | Not |
 | --- | --- | --- |
-| **C1.** Proje iskeleti: `project.godot` (Godot 4.8, Jolt), klasörler, `scenes/main/main.tscn` (oyun döngüsü: lobi → bölüm → bitiş) | Claude | İlk teslim |
-| **C2.** `Limb`, `LimbCommand`, `InputRouter`, `PlayerManager` autoload'ları. Klavyede 2 kişilik test düzeni (WASD + Q, oklar + sağ Ctrl; Tab ile kişi başı uzuv değiştir), kol desteği | Claude | İlk teslim |
-| **C3.** `scenes/lobby/lobby.tscn`: tuşa basan oyuncu katılır, uzvu atanır, 1-3 kişide uzuvlar paylaştırılır | Claude | İlk teslim |
-| **C4.** `scenes/main/debug_character.tscn`: sözleşmeyi uygulayan geçici, fiziksiz karakter. Codex'in karakteri gelene kadar girişleri test etmek için | Claude | İlk teslim |
 | **X2.** `scenes/levels/gunaydin.tscn`: oda, yatak, kapı, yeniden doğma, bitiş | Codex | |
 | **X3.** Kamera ve "kim hangi uzuv" arayüzü (`scenes/ui/`) | Codex | Oyuncu bilgisini `PlayerManager`'dan okur |
 | Online (host yetkili) | Claude | Prototipten sonra, gerekirse |
@@ -110,17 +106,19 @@ Bir görevi alırken satırı "Yapılıyor"a taşı ve adını yaz. Bitince PR l
 
 | Görev | Sorumlu | Branch |
 | --- | --- | --- |
-| **X1.** 3D karakter, uzuv komutları, denge ve kavrama | Codex | `codex/uzuv-fizigi` |
+| | | |
 
-X1 sahnesi `res://scenes/character/character.tscn` yolunda. Dünya zemini ve tutulabilir katı gövdeler fizik katmanı 1'de, karakter parçaları katman 2'de. Elin tutabileceği gövdeleri `grabbable` grubuna ekle. Kamera, gövdeyi takip etmek için karakterin `get_camera_target()` metodunu kullanabilir. Yön girdisinde `aim.y < 0` yukarı veya ileri anlamına gelir.
+**Karakter notları (X1):** Sahne `res://scenes/character/character.tscn` yolunda. Dünya zemini ve tutulabilir katı gövdeler fizik katmanı 1'de, karakter parçaları katman 2'de. Elin tutabileceği gövdeleri `grabbable` grubuna ekle. Kamera, gövdeyi takip etmek için karakterin `get_camera_target()` metodunu kullanabilir. Yön girdisinde `aim.y < 0` yukarı veya ileri anlamına gelir.
 
 ### Bitti
 
 | Görev | Sorumlu | PR |
 | --- | --- | --- |
-| Ekip dosyaları (TEAM.md, plan, .gitignore) | Claude | bu PR |
+| Ekip dosyaları (TEAM.md, plan, .gitignore) | Claude | PR 1 |
 | 2D/3D kararı: 3D | doğukan | |
 | C1–C4: proje iskeleti, `InputRouter`, `PlayerManager`, lobi, ana sahne, test odası | Claude | PR 1 |
+| X1: 3D karakter, uzuv komutları, denge ve kavrama | Codex | PR 2 |
+| Test odasında gerçek karakter, Forward+ görüntü modu | Claude | PR 3 |
 
 ## Çalışma kuralları
 
