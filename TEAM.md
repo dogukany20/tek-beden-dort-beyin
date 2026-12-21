@@ -29,7 +29,11 @@ Bu dosya ekibin ortak panosu. Kim ne yapıyor, neye karar verdik, neler hâlâ a
 Bunlara doğukan karar verecek. Karar verilince "Verilen kararlar" bölümüne taşı.
 
 - **Performans:** Oyun 3D olacağı için doğukan'ın bilgisayarında akıcı çalışması gerekiyor. Görseller sade tutulacak, prototipte erken test edilecek.
-- **Senaryo:** "Cerrahın Kötü Günü" (Günaydın, Kahvaltı, İşe Geç Kaldık, Ameliyathane) öneri olarak duruyor.
+- **İlk senaryo:** "Geç Kaldık!" (Codex önerdi, Claude destekliyor): alarm çalıyor, karakter yataktan kalkıp tek katlı evin içinden geçiyor, mutfaktan anahtarı alıp ön kapıyı açıyor. Odalar: yatak odası (Günaydın), koridor, mutfak, antre. Ayrıntı ve açık sorular: [docs/oyun-plani.md](docs/oyun-plani.md) > "İlk senaryo: Geç Kaldık!".
+  - Ev tek kesintisiz bölüm mü (oda = kontrol noktası), her oda ayrı bölüm mü? Claude'un önerisi tek bölüm.
+  - Karakter cerrah olarak kalsın mı? (Uzun vadeli "Cerrahın Kötü Günü" çerçevesi; Geç Kaldık! ilk perde olur.)
+  - Türk evi havası mı, evrensel mi?
+- **Harita taslağı iş bölümü (öneri):** Codex oda planı, ölçüler, oda oynanışları ve bloklarla ev sahnesi. Claude kontrol noktası ve ara süre sistemi, ev sahnesinin bölüm sistemine bağlanması, belgeler.
 - **Online:** Öneri: ilk aşamada aynı ekran + Steam Remote Play Together, gerçek ağ kodu sonra ve host yetkili (aşağıdaki teknik sözleşmeye bak). doğukan onaylarsa kararlara taşınır.
 - **2-3 oyuncu:** Şimdilik "Oyuncu ve uzuv dağılımı" tablosu geçerli. Denedikten sonra doğukan isterse değişir.
 

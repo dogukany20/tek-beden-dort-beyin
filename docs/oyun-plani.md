@@ -13,6 +13,41 @@ Aşağıdakiler sen, Codex ve Claude arasında netleşti. Belgenin geri kalanın
 - **İş bölümü:** Codex fizik, uzuv kontrolleri, bölüm tasarımı ve arayüz. Claude oyun mimarisi ve multiplayer. Kod incelemesi ikisinde, son karar sende.
 - **Görünüm:** 3D (21 Aralık’ta karar verildi). Bilgisayar zayıf olabileceği için sade low-poly görünüm ve az fizik parçası kullanılacak, ayrıntılar “3D’yi hafif tutmak” bölümünde.
 
+## İlk senaryo: Geç Kaldık! (öneri)
+
+Alarm çalıyor. Dört oyuncu aynı bedeni yöneterek yataktan kalkıyor, evin içinden geçip anahtarı alıyor ve ön kapıyı açıyor. Senaryo Codex’ten geldi, Claude destekliyor. Son karar doğukan’da.
+
+| Oda | Oyuncular ne yapıyor | Hangi uzuvları birlikte kullanıyorlar |
+| --- | --- | --- |
+| Yatak odası | Yataktan kalkıp oda kapısını açıyor. Mevcut Günaydın prototipi | İki bacak sırayla, bir kol |
+| Koridor | Dar bir dönüşten geçiyor, dengesini kaybederse duvara tutunuyor | İki bacak, iki kol yedekte |
+| Mutfak | Tezgâha yaklaşıp anahtarı alıyor. Düşürürse yerden geri alıyor | Bacaklar yaklaştırır, bir kol alır |
+| Antre | Bir el anahtarı kilide götürürken diğer el kapı kolunu indiriyor. Kapı açılınca biter | İki kol aynı anda, bacaklar dengede |
+
+**Neden iyi:** Bir cümlede anlatılıyor. Mevcut Günaydın odasını doğrudan kullanıyor. Her oda uzuvları birlikte kullanmak için yeni bir sebep veriyor. Tek katlı ev, hem harita hem bilgisayar için küçük ve hafif.
+
+**Claude’un eklemeleri:**
+
+- **Kontrol noktaları:** Her oda bir kontrol noktası olsun. Düşen ya da takılan karakter odanın başından devam eder, evin başına dönmez.
+- **Ara süreler:** Toplam süre rekor olarak tutulur, her odanın süresi de ayrıca gösterilir. Böylece ekip hangi odada zorlandığını görür. Süre dolunca bölüm kapanmaz (Codex’in önerisiyle aynı).
+- **Büyük hikâyeye bağlantı:** Geç Kaldık! oyunun ilk perdesi olabilir. Sonraki perdeler evden çıkınca başlar: sokak ve otobüs, sonra iş yeri. Karakter cerrahsa final ameliyathane olur. Evde bunun için tek ipucu yeterli, örneğin askıda bir doktor önlüğü ya da hastaneden gelen telefon.
+- **Ortak ev sahnesi:** Ev tek bir sahne olarak kurulur. Sonra eve dönen bölümler (örneğin akşam eve geliş) aynı evi tekrar kullanabilir.
+
+**Açık sorular (doğukan karar verecek):**
+
+- [ ] Ev tek bir kesintisiz bölüm mü olsun (oda = kontrol noktası), yoksa her oda ayrı bölüm mü? Claude’un önerisi tek bölüm.
+- [ ] Karakter cerrah olarak kalsın mı, yoksa mesleği şimdilik belirsiz mi kalsın?
+- [ ] Ev Türk evi havasında mı olsun (terlik, ayakkabılık, çaydanlık), yoksa evrensel mi?
+
+**Harita taslağında iş bölümü (öneri):**
+
+| İş | Kim |
+| --- | --- |
+| Oda planı, ölçüler, her odanın oynanışı ve bloklarla kurulmuş ev sahnesi | Codex |
+| Kontrol noktası ve ara süre sistemi, ortak ev sahnesinin bölüm sistemine bağlanması, bölüm listesine ekleme | Claude |
+| Plan belgesinin ve TEAM.md’nin güncel tutulması | Claude |
+| Ev içinde deneme oyunu ve son karar | doğukan |
+
 ## Temel kural
 
 Ekranda tek bir karakter var ve her oyuncu onun yalnızca bir uzvunu yönetiyor. Kimse karakterin tamamına hükmedemiyor, bu yüzden en basit iş bile (yürümek, kapı açmak, merdiven çıkmak) konuşarak ve birlikte yapılıyor.
@@ -23,7 +58,7 @@ Ekranda tek bir karakter var ve her oyuncu onun yalnızca bir uzvunu yönetiyor.
 - **Tek beden olmasının büyük avantajı:** Kamera tek bir karakteri kendi kendine takip ediyor, kimse kamerayı yönetmiyor. Bölünmüş ekran yok, oyuncuların birbirinden uzaklaşma sorunu yok. Bu, yeni başlayan biri için işi çok kolaylaştırır.
 - **Oyuncu düzeni (öneri):** Ana mod 4 kişilik ve herkes tek bir uzuv yönetiyor: Oyuncu 1 sol bacak, Oyuncu 2 sağ bacak, Oyuncu 3 sol kol, Oyuncu 4 sağ kol. 2 ya da 3 kişi oynanırsa bazı oyuncular iki uzuv alır. 2 kişide çapraz dağılım (sol kol + sağ bacak) daha komik olabilir, denemek lazım.
 
-**Senaryo (öneri):** Tema gündelik hayatın absürt zorlukları. Bir seçenek olarak oyun bir cerrahın tek bir kötü gününü anlatabilir. Sabah yataktan kalkıyor, kahvaltı yapıyor, işe geç kalıyor ve günün sonunda ameliyata giriyor. Bölümler bu günün sahneleri. Hikâye hafif ve komik kalıyor, oyuncuya sadece “sıradaki iş ne” bilgisini veriyor. Bu fikir Codex’ten geldi, isim önerisi olarak “Cerrahın Kötü Günü” diyebiliriz.
+**Senaryo (öneri):** Tema gündelik hayatın absürt zorlukları. Uzun vadede oyun bir cerrahın tek bir kötü gününü anlatabilir, Geç Kaldık! de bunun ilk perdesi olur. Sabah yataktan kalkıyor, kahvaltı yapıyor, işe geç kalıyor ve günün sonunda ameliyata giriyor. Bölümler bu günün sahneleri. Hikâye hafif ve komik kalıyor, oyuncuya sadece “sıradaki iş ne” bilgisini veriyor. Bu fikir Codex’ten geldi, isim önerisi olarak “Cerrahın Kötü Günü” diyebiliriz.
 
 ## Kontroller
 
