@@ -13,8 +13,43 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
+[sub_resource type="StyleBoxFlat" id="Role"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.055, 0.08, 0.10, 0.86)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="RoleChanged"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.14, 0.23, 0.28, 1)
+border_width_bottom = 2
+border_color = Color(0.61, 0.83, 0.90, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
 [node name="LimbHud" type="CanvasLayer"]
 script = ExtResource("1")
+role_style = SubResource("Role")
+changed_role_style = SubResource("RoleChanged")
+
+[node name="Roles" type="GridContainer" parent="."]
+unique_name_in_owner = true
+offset_left = 15.0
+offset_top = 14.0
+mouse_filter = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 5
+columns = 2
 
 [node name="Dock" type="MarginContainer" parent="."]
 anchor_top = 1.0
@@ -52,10 +87,4 @@ theme_override_font_sizes/font_size = 15
 unique_name_in_owner = true
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.92, 0.94, 0.93, 1)
-autowrap_mode = 3
-
-[node name="Controls" type="Label" parent="Dock/Panel/Content"]
-unique_name_in_owner = true
-theme_override_font_sizes/font_size = 13
-theme_override_colors/font_color = Color(0.72, 0.78, 0.81, 1)
 autowrap_mode = 3
