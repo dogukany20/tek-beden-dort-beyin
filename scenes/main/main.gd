@@ -11,6 +11,10 @@ const LOBBY_SCENE := preload("res://scenes/lobby/lobby.tscn")
 ## tutulan işlev tuşu ekranı hemen geçmesin.
 const FINISH_INPUT_DELAY := 1.0
 
+## Dolu ise lobideki seçim yerine bu sahne açılır (bir bölümü hızlıca denemek için,
+## ör. scenes/levels/gunaydin_playtest.tscn). Normalde boş; sıra LevelCatalog'da.
+@export var level_scene: PackedScene
+
 var state := State.LOBBY
 var _current: Node
 var _level_index := -1
@@ -41,17 +45,17 @@ func show_lobby() -> void:
 	_hud.visible = false
 	_hide_overlay()
 	var lobby := LOBBY_SCENE.instantiate()
-	lobby.start_requested.connect(func(): start_level(LevelFlow.selected_index))
+	lobby.start_requested.connect(func(): start_level(0 if level_scene else LevelFlow.selected_index))
 	_swap(lobby)
 
 
 ## Lobideki bölüm listesinde (LevelCatalog.available()) bu sıradaki bölümü baştan açar.
 func start_level(index: int) -> void:
-	var levels := LevelCatalog.available()
+	var levels := _levels()
 	if PlayerManager.player_count() == 0 or index < 0 or index >= levels.size():
 		return
 	var entry: Dictionary = levels[index]
-	var packed := load(entry["path"]) as PackedScene
+	var packed := level_scene if level_scene else load(entry["path"]) as PackedScene
 	if packed == null:
 		push_error("Bölüm yüklenemedi: %s" % entry["path"])
 		return
@@ -61,17 +65,19 @@ func start_level(index: int) -> void:
 	if level.has_signal(&"completed"):
 		level.completed.connect(LevelFlow.complete)
 	_level_index = index
-	LevelFlow.selected_index = index
+	if not level_scene:
+		LevelFlow.selected_index = index
+	# Bölüm ağaca eklenmeden önce her şey hazır olsun: böylece bölüm _ready()
+	# içinden LevelFlow.complete() çağırırsa da bitiş kaybolmaz.
 	state = State.LEVEL
 	_set_paused(false)
 	_hide_overlay()
-	_swap(level)
 	PlayerManager.hold_disconnected = true
-	InputRouter.enabled = true
 	_hud.visible = true
 	LevelFlow.begin(entry)
+	_swap(level)
 	# Bölüm sırasında kopmuş bir kol varsa hemen göster.
-	if not PlayerManager.lost_players().is_empty():
+	if state == State.LEVEL and not PlayerManager.lost_players().is_empty():
 		pause()
 
 
@@ -80,7 +86,18 @@ func restart_level() -> void:
 
 
 func has_next_level() -> bool:
-	return _level_index + 1 < LevelCatalog.available().size()
+	return _level_index + 1 < _levels().size()
+
+
+## Oynanabilir bölümler. level_scene doluysa sadece o.
+func _levels() -> Array[Dictionary]:
+	if level_scene:
+		var path := level_scene.resource_path
+		for entry in LevelCatalog.ENTRIES:
+			if entry["path"] == path:
+				return [entry]
+		return [{"id": path.get_file().get_basename(), "title": path.get_file().get_basename(), "path": path}]
+	return LevelCatalog.available()
 
 
 func pause() -> void:

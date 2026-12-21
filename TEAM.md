@@ -130,8 +130,8 @@ Bir görevi alırken satırı "Yapılıyor"a taşı ve adını yaz. Bitince PR l
 
 | Görev | Sorumlu | Not |
 | --- | --- | --- |
-| **X2.** `scenes/levels/gunaydin.tscn`: oda, yatak, kapı, yeniden doğma, bitiş | Codex | Kapı açılınca `LevelFlow.complete()` (Bölüm sözleşmesi) |
-| **X3.** Kamera ve "kim hangi uzuv" arayüzü (`scenes/ui/`) | Codex | Oyuncu bilgisini `PlayerManager`'dan, süreyi `LevelFlow`'dan okur |
+| **X2.** `scenes/levels/gunaydin.tscn`: oda, yatak, kapı, yeniden doğma, bitiş | Codex | |
+| **X3.** Kamera ve "kim hangi uzuv" arayüzü (`scenes/ui/`) | Codex | Oyuncu bilgisini `PlayerManager`'dan okur |
 | Online (host yetkili) | Claude | Prototipten sonra, gerekirse |
 
 ### Yapılıyor

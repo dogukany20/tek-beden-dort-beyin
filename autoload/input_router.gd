@@ -123,11 +123,11 @@ func _notification(what: int) -> void:
 func _physics_process(_delta: float) -> void:
 	for limb in Limb.ALL:
 		_commands[limb] = LimbCommand.idle(limb)
-	if not enabled:
-		return
-
-	for p in PlayerManager.players:
-		_read_player(p)
+	# Kapalıyken de (bitiş ekranı) boş komut gönderilir: karakter son komutta
+	# takılı kalmasın, ör. el kapıyı tutmaya devam etmesin.
+	if enabled:
+		for p in PlayerManager.players:
+			_read_player(p)
 
 	var cmds: Array = _commands.values()
 	for character in get_tree().get_nodes_in_group(CHARACTER_GROUP):
