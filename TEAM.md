@@ -98,15 +98,16 @@ Bir görevi alırken satırı "Yapılıyor"a taşı ve adını yaz. Bitince PR l
 
 | Görev | Sorumlu | Not |
 | --- | --- | --- |
-| **X2.** `scenes/levels/gunaydin.tscn`: oda, yatak, kapı, yeniden doğma, bitiş | Codex | |
-| **X3.** Kamera ve "kim hangi uzuv" arayüzü (`scenes/ui/`) | Codex | Oyuncu bilgisini `PlayerManager`'dan okur |
 | Online (host yetkili) | Claude | Prototipten sonra, gerekirse |
 
 ### Yapılıyor
 
 | Görev | Sorumlu | Branch |
 | --- | --- | --- |
-| | | |
+| X2. Günaydın odası, yatak, kapı, yeniden doğma ve bitiş | Codex | `codex/gunaydin` |
+| X3. Takip kamerası ve uzuv arayüzü | Codex | `codex/gunaydin` |
+
+Günaydın denemesi için `scenes/levels/gunaydin_playtest.tscn` sahnesini Godot'ta açıp F6'ya bas. Bu sahne, Günaydın bölümünü mevcut lobi ve bitiş ekranıyla başlatır. Bölüm sisteminde doğrudan yüklemek için `scenes/levels/gunaydin.tscn` kullanılabilir. Oda `completed` sinyalini kapı açılınca yayınlar.
 
 **Karakter notları (X1):** Sahne `res://scenes/character/character.tscn` yolunda. Dünya zemini ve tutulabilir katı gövdeler fizik katmanı 1'de, karakter parçaları katman 2'de. Elin tutabileceği gövdeleri `grabbable` grubuna ekle. Kamera, gövdeyi takip etmek için karakterin `get_camera_target()` metodunu kullanabilir. Yön girdisinde `aim.y < 0` yukarı veya ileri anlamına gelir.
 
