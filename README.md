@@ -12,4 +12,4 @@ Dört oyuncunun tek bir karakterin dört uzvunu yönettiği, fizik tabanlı 3D c
 3. Godot'u aç → **Import** → çıkardığın klasördeki `project.godot` dosyasını seç → **Import & Edit**.
 4. Sağ üstteki ▶ düğmesine (ya da F5) bas.
 
-Lobide klavyenin sol yarısıyla katılmak için **Q**, sağ yarısıyla **sağ Ctrl** tuşuna bas, sonra **Enter** ile başlat. Tüm kontroller TEAM.md'de.
+Lobide klavyenin sol yarısıyla katılmak için **Q**, sağ yarısıyla **nokta (.)** tuşuna (sağ Shift'in solu; sağ Ctrl de olur) bas, sonra **Enter** ile başlat. Tüm kontroller TEAM.md'de.

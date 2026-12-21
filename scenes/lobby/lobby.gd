@@ -32,7 +32,7 @@ func _ready() -> void:
 
 	var help := Label.new()
 	help.text = (
-		"Katılmak için işlev tuşuna bas:  Sol klavye Q  ·  Sağ klavye sağ Ctrl  ·  Kol A\n"
+		"Katılmak için işlev tuşuna bas:  Sol klavye Q  ·  Sağ klavye nokta (.) veya sağ Ctrl  ·  Kol A\n"
 		+ "Ayrılmak için:  Tab  ·  sağ Shift  ·  Kol B\n"
 		+ "Oyunda uzuv değiştirmek için:  Tab  ·  sağ Shift  ·  Kol Y    Duraklatmak: Esc / Kol Start"
 	)
