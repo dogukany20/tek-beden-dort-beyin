@@ -18,8 +18,9 @@ var _sequence: Tween
 func play() -> void:
 	make_current()
 	caption.show()
-	alarm.stream = _make_alarm()
-	alarm.play()
+	if DisplayServer.get_name() != "headless":
+		alarm.stream = _make_alarm()
+		alarm.play()
 
 	var sequence := create_tween()
 	_sequence = sequence
