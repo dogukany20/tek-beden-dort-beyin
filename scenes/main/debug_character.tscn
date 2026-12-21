@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/main/debug_character.gd" id="1_debug"]
+
+[node name="DebugCharacter" type="Node3D" groups=["character"]]
+script = ExtResource("1_debug")

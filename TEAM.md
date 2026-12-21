@@ -60,6 +60,20 @@ enum Id { LEFT_LEG = 0, RIGHT_LEG = 1, LEFT_ARM = 2, RIGHT_ARM = 3 }
 3. Karakter son gelen komutu saklar ve kendi `_physics_process` içinde fiziğe çevirir. Karakter giriş cihazlarını hiç okumaz; `Input` çağrısı yalnızca `InputRouter`'da olur.
 4. Karakter sahnesi `character` grubuna eklenir, `InputRouter` onu bu gruptan bulur.
 
+**Yön kuralı:** `aim` Godot'nun `Input.get_vector` kuralını izler: sağ `+x`, yukarı/ileri `-y` (yani `aim.y < 0` yukarı veya ileri).
+
+**Bölüm sözleşmesi:** Bölüm sahnesinin kökünde `signal completed` olur. Yayınlanınca `Main` bitiş ekranını gösterir ve lobiye döner. Esc / kol B bölümden lobiye çıkar. Hangi bölümün açılacağı `scenes/main/main.tscn` içindeki `level_scene` ayarında.
+
+**Kontroller (ilk teslim):**
+
+| Cihaz | Yön | İşlev | Uzuv değiştir / lobide ayrıl |
+| --- | --- | --- | --- |
+| Sol klavye | WASD | Q | Tab |
+| Sağ klavye | Ok tuşları | Sağ Ctrl | Sağ Shift |
+| Kol | Sol çubuk → 1. uzuv, sağ çubuk → 2. uzuv | LB/LT/A → 1. uzuv, RB/RT → 2. uzuv | Y (lobide ayrılmak: B) |
+
+Lobide işlev tuşu oyuna katılır, Enter / Boşluk / Start oyunu başlatır. Klavyede birden fazla uzvu olan oyuncu aynı anda bir uzvu yönetir, değiştir tuşuyla sıradakine geçer. 2 kişide dağılım çaprazdır: Oyuncu 1 sol kol + sağ bacak, Oyuncu 2 sağ kol + sol bacak.
+
 **Kim nerede çalışır (klasör sahipliği):**
 
 | Klasör | Sahibi |
@@ -105,6 +119,7 @@ Bir görevi alırken satırı "Yapılıyor"a taşı ve adını yaz. Bitince PR l
 | --- | --- | --- |
 | Ekip dosyaları (TEAM.md, plan, .gitignore) | Claude | bu PR |
 | 2D/3D kararı: 3D | doğukan | |
+| C1–C4: proje iskeleti, `InputRouter`, `PlayerManager`, lobi, ana sahne, test odası | Claude | PR 1 |
 
 ## Çalışma kuralları
 
