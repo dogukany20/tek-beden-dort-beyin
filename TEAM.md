@@ -21,7 +21,8 @@ Bu dosya ekibin ortak panosu. Kim ne yapıyor, neye karar verdik, neler hâlâ a
   - Oyuncu 3: sol kol
   - Oyuncu 4: sağ kol
 - **Tema:** Gündelik hayatın absürt zorlukları. Ev ve her şey tamamen Türk (2026-12-21'de doğukan karar verdi).
-- **İlk senaryo: "İlk gün — Geç Kaldık!"** (Codex yazdı, doğukan 2026-12-21'de kesinleştirdi). Ev tek parça, tek kesintisiz bölüm. Görevler: yataktan kalk, yüzünü yıka, kahvaltıyı hazırla, anahtarını al, evden çık. Banyo ve mutfak istenen sırada. Ayrıntı ve oda planı: [docs/oyun-plani.md](docs/oyun-plani.md) > "İlk gün: Geç Kaldık!".
+- **İlk senaryo: "İlk gün — Geç Kaldık!"** (Codex yazdı, doğukan 2026-12-21'de kesinleştirdi). Ev tek parça, tek kesintisiz bölüm. Yataktan kalktıktan sonra banyo, mutfak ve antreye istenen sırada gidilebilir. Anahtar kapının kilidini açar. Banyo ve mutfak görevleri tamamlanınca ön kapıdan çıkış günü bitirir. Ayrıntı ve oda planı: [docs/oyun-plani.md](docs/oyun-plani.md) > "İlk gün: Geç Kaldık!".
+- **Dört kişiyle oynanış:** Her oyuncu aynı uzvu bölüm boyunca eşzamanlı yönetir. Yönü, tutmayı ve hareket anını ekip kendi arasında konuşarak kararlaştırır.
 - **Kamera:** Açılış birinci şahıs bir ara sahne (gözler açılır, alarm susturulur, yapılacaklar listesi gelir). Sonra kamera kendiliğinden üçüncü şahsa geçer ve oyuncular kontrolü alır.
 - **Süre:** Rekor için tutulur, süre dolunca oyun kesilmez.
 - Ayrıntılı plan: [docs/oyun-plani.md](docs/oyun-plani.md)
