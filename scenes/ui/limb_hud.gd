@@ -21,9 +21,9 @@ func set_objective(title: String, instructions: String) -> void:
 
 func _update_limbs() -> void:
 	for limb in Limb.ALL:
-		var owner := PlayerManager.owner_of(limb)
+		var player := PlayerManager.owner_of(limb)
 		var label := limb_labels[limb] as Label
-		var player_name := owner.display_name() if owner else "Boş"
+		var player_name := player.display_name() if player else "Boş"
 		var active := "  ●" if InputRouter.is_limb_active(limb) else ""
 		label.text = "%s · %s%s" % [Limb.display_name(limb), player_name, active]
 		label.modulate = LIMB_COLORS[limb]

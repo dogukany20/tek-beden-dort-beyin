@@ -65,7 +65,7 @@ func _stand_up() -> void:
 	_sleeping = false
 	_spawn_character(floor_spawn, false)
 	hud.set_objective(
-		"Kapıyı aç", "Sağ kolu yeşil kapı koluna uzat, işlev tuşunu basılı tut."
+		"Kapıyı aç", "Bir kolu yeşil kapı koluna uzat, işlev tuşunu basılı tut."
 	)
 
 
