@@ -2,6 +2,7 @@ extends Node3D
 
 const CHARACTER := preload("res://scenes/character/character.tscn")
 const OPEN_ANGLE := deg_to_rad(75.0)
+const PASSABLE_ANGLE := deg_to_rad(60.0)
 const OPEN_SPEED := 1.9
 const LEGS := [Limb.Id.LEFT_LEG, Limb.Id.RIGHT_LEG]
 const ARMS := [Limb.Id.LEFT_ARM, Limb.Id.RIGHT_ARM]
@@ -99,17 +100,26 @@ func _physics_process(delta: float) -> void:
 	if not _door_unlocked:
 		_update_key()
 
-	if not _door_open and _character.is_holding(door):
+	_update_door(delta)
+	_update_exit()
+
+
+func _update_door(delta: float) -> void:
+	if _door_angle < OPEN_ANGLE and (_door_open or _character.is_holding(door)):
 		_door_angle = move_toward(_door_angle, OPEN_ANGLE, OPEN_SPEED * delta)
 		door.rotation.y = _door_angle
-		if is_equal_approx(_door_angle, OPEN_ANGLE):
-			_door_open = true
-			_character.reach_target = null
-			LevelFlow.complete_task("kapiyi_ac", "Kapıyı aç")
-			_refresh_progress()
-			_focus_for_small_team(LEGS)
-			_show_route_hint()
-	_update_exit()
+
+	# The exit volume is beyond the doorframe. Reaching it through an
+	# already-moving door is also proof that the opening was wide enough.
+	var reached_landing := _door_angle > 0.0 and exit.overlaps_body(_character.get_node("Torso"))
+	if _door_open or (_door_angle < PASSABLE_ANGLE and not reached_landing):
+		return
+	_door_open = true
+	_character.reach_target = null
+	LevelFlow.complete_task("kapiyi_ac", "Kapıyı aç")
+	_refresh_progress()
+	_focus_for_small_team(LEGS)
+	_show_route_hint()
 
 
 func _focus_for_small_team(limbs: Array) -> void:
