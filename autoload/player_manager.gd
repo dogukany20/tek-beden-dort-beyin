@@ -3,6 +3,8 @@ extends Node
 ## Autoload adı: PlayerManager.
 
 signal players_changed
+## Yalnızca bölüm oyuncuyu farklı bir uzva veya uzuv çiftine geçirdiğinde yayınlanır.
+signal automatic_limb_changed(player: PlayerData)
 ## Bölüm sırasında bir oyuncunun kolu koptu (hold_disconnected açıkken).
 signal device_lost(player: PlayerData)
 ## Kopan kol geri bağlandı ya da başka bir cihaz o oyuncunun yerini aldı.
@@ -91,7 +93,7 @@ func cycle_active_limb(player: PlayerData, step: int = 1) -> void:
 ## kapıda focus_limbs([Limb.Id.LEFT_ARM, Limb.Id.RIGHT_ARM]). Bu uzuvlardan hiçbiri
 ## olmayan oyuncu olduğu gibi kalır. Oyuncu sonra değiştir tuşuyla yine geçebilir.
 func focus_limbs(wanted: Array) -> void:
-	var changed := false
+	var changed: Array[PlayerData] = []
 	for p in players:
 		for i in p.limbs.size():
 			if not wanted.has(p.limbs[i]):
@@ -100,10 +102,12 @@ func focus_limbs(wanted: Array) -> void:
 			var slot := i - i % 2 if p.device_kind == PlayerData.DeviceKind.JOYPAD else i
 			if p.active_limb_slot != slot:
 				p.active_limb_slot = slot
-				changed = true
+				changed.append(p)
 			break
-	if changed:
+	if not changed.is_empty():
 		players_changed.emit()
+		for player in changed:
+			automatic_limb_changed.emit(player)
 
 
 ## Kolu kopmuş oyuncular.
