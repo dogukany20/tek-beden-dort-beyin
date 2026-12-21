@@ -11,16 +11,16 @@ Aşağıdakiler sen, Codex ve Claude arasında netleşti. Belgenin geri kalanın
 - **Tema:** Gündelik hayatın absürt zorlukları.
 - **İlk prototip:** Yataktan kalkıp kapıyı açmak (Günaydın bölümü).
 - **İş bölümü:** Codex fizik, uzuv kontrolleri, bölüm tasarımı ve arayüz. Claude oyun mimarisi ve multiplayer. Kod incelemesi ikisinde, son karar sende.
-- **Açık soru, 2D mi 3D mi:** Codex 3D yazdı, sen daha önce bilgisayarın kaldırmayabilir diye 2D seçmiştin. Bu belge şimdilik 2D’ye göre yazıldı. 3D’ye geçersek fizikli karakter ve kamera belirgin şekilde zorlaşır, prototip süresi de uzar (tahminim).
+- **Görünüm:** 3D (21 Aralık’ta karar verildi). Bilgisayar zayıf olabileceği için sade low-poly görünüm ve az fizik parçası kullanılacak, ayrıntılar “3D’yi hafif tutmak” bölümünde.
 
 ## Temel kural
 
 Ekranda tek bir karakter var ve her oyuncu onun yalnızca bir uzvunu yönetiyor. Kimse karakterin tamamına hükmedemiyor, bu yüzden en basit iş bile (yürümek, kapı açmak, merdiven çıkmak) konuşarak ve birlikte yapılıyor.
 
 - **Oyunun ruhu:** Başarısızlık komik olmalı, cezalandırıcı değil. Düşmek, kafa üstü yuvarlanmak ve yanlış kolu sallamak oyunun eğlencesinin kendisi.
-- **Görünüm:** Yandan bakan 2D. Karakter fizikle çalışan, biraz “lastik” bir bez bebek gibi hareket ediyor.
+- **Görünüm:** Sade, low-poly 3D. Kamera karakteri hafif yukarıdan ve çaprazdan izliyor. Karakter fizikle çalışan, biraz “lastik” bir bez bebek gibi hareket ediyor.
 - **Denge:** Karakterin dik durması tamamen oyuncuların koordinasyonuna bağlı. Bacaklar uyumsuz çalışırsa karakter devrilir.
-- **Tek beden olmasının büyük avantajı:** Kamera tek bir karakteri takip ediyor. Bölünmüş ekran yok, oyuncuların birbirinden uzaklaşma sorunu yok. Bu, yeni başlayan biri için işi çok kolaylaştırır.
+- **Tek beden olmasının büyük avantajı:** Kamera tek bir karakteri kendi kendine takip ediyor, kimse kamerayı yönetmiyor. Bölünmüş ekran yok, oyuncuların birbirinden uzaklaşma sorunu yok. Bu, yeni başlayan biri için işi çok kolaylaştırır.
 - **Oyuncu düzeni (öneri):** Ana mod 4 kişilik ve herkes tek bir uzuv yönetiyor: Oyuncu 1 sol bacak, Oyuncu 2 sağ bacak, Oyuncu 3 sol kol, Oyuncu 4 sağ kol. 2 ya da 3 kişi oynanırsa bazı oyuncular iki uzuv alır. 2 kişide çapraz dağılım (sol kol + sağ bacak) daha komik olabilir, denemek lazım.
 
 **Senaryo (öneri):** Tema gündelik hayatın absürt zorlukları. Bir seçenek olarak oyun bir cerrahın tek bir kötü gününü anlatabilir. Sabah yataktan kalkıyor, kahvaltı yapıyor, işe geç kalıyor ve günün sonunda ameliyata giriyor. Bölümler bu günün sahneleri. Hikâye hafif ve komik kalıyor, oyuncuya sadece “sıradaki iş ne” bilgisini veriyor. Bu fikir Codex’ten geldi, isim önerisi olarak “Cerrahın Kötü Günü” diyebiliriz.
@@ -31,15 +31,28 @@ Her uzuv aynı iki şeyle yönetilir: uzvun ucunu bir yöne doğru uzatmak ve te
 
 | Uzuv | Yön (çubuk veya 4 tuş) | İşlev tuşu |
 | --- | --- | --- |
-| Sol kol | Elini o yöne uzatır | Basılı tutunca tutar (kenar, kapı kolu, eşya) |
-| Sağ kol | Elini o yöne uzatır | Basılı tutunca tutar |
-| Sol bacak | Ayağı o yöne kaldırır | Bırakınca yere bastırıp iter |
-| Sağ bacak | Ayağı o yöne kaldırır | Bırakınca yere bastırıp iter |
+| Sol kol | Yukarı-aşağı kaldırır, sağ-sol yana açar. Öne uzanma otomatik | Basılı tutunca tutar (kenar, kapı kolu, eşya) |
+| Sağ kol | Aynı şekilde | Basılı tutunca tutar |
+| Sol bacak | Ayağı ileri-geri ve sağa-sola kaldırır | Bırakınca yere bastırıp iter |
+| Sağ bacak | Aynı şekilde | Bırakınca yere bastırıp iter |
+
+3D’de her uzuv bir çubukla yönetilir, kimse kamerayı çevirmez. Bu tablo bir öneri ve ilk denemelerde değişmesi çok olası. Uzuv kontrolleri Codex’in alanında.
 
 - **Yürümek:** İki bacak sırayla adım atmalı. İkisi aynı anda iterse karakter zıplar. Ritmi tutturamazlarsa yüz üstü düşer.
 - **Tutunmak:** Bir el bir şeyi tutarken karakter ondan sallanabilir. İki el de bırakırsa düşer.
 - **Klavye ve kol:** 4 oyuncu için oyun kolu gerekir, tek klavyeye 4 kişi rahat sığmaz. Geliştirirken ise 2 kişi aynı klavyeyle 4 uzvu da test edebilir (her biri iki uzuv, WASD ve ok tuşları).
 - **İnternetten oynama:** Steam Remote Play Together ile arkadaşların kendi klavye veya kollarıyla katılabilir. Oyunun kendisi yine “aynı ekran” oyunu olarak yazılır, ayrıca ağ kodu gerekmez.
+
+## 3D’yi hafif tutmak
+
+Oyun 3D ama zayıf bir bilgisayarda da akıcı çalışmalı. Bunun için baştan şu kuralları öneriyorum:
+
+- **Low-poly görünüm:** Karakter ve eşyalar kutu, kapsül ve silindirden. Doku yok, düz renkler var. Bu hem hızlı çalışır hem de model çizmeyi bilmeden ilerlemeyi sağlar.
+- **Az fizik parçası:** Karakter yaklaşık 10 parça (gövde, kafa, her uzuvda iki parça). Odadaki hareketli eşya sayısı da az tutulur.
+- **Küçük, kapalı mekanlar:** Yatak odası, mutfak, merdiven boşluğu gibi. Açık dünya yok, bu da hem bilgisayarı hem kamerayı rahatlatır.
+- **Sabit kamera:** Karakteri hafif yukarıdan ve çaprazdan takip eder. Oyuncular kamera yönetmez.
+- **Hafif görüntü ayarları:** Godot’un “Compatibility” görüntüleme modu, tek ana ışık ve basit gölgeler. Hedef 60 FPS, zayıf bilgisayarda en az 30 FPS.
+- **Erken ölçüm:** Her yeni özellikten sonra senin bilgisayarında FPS’e bakılır. Yavaşlama olursa hemen fark ederiz.
 
 ## Bir bölüm neye benzer
 
@@ -49,7 +62,7 @@ Her bölüm tek bir oda ya da kısa bir parkur: giriş kapısından çıkış ba
 - **Yan yol yok:** Bölüm kısa ve doğrusal. Zorluk haritanın karmaşıklığından değil, birlikte hareket etmenin zorluğundan gelir.
 - **Düşmek ucuz:** Çukura düşen karakter birkaç saniye içinde son kontrol noktasında yeniden doğar. Can, puan kaybı ya da “oyun bitti” ekranı yok.
 - **Süre ve sayaç:** Bölüm sonunda geçen süre ve kaç kez düşüldüğü gösterilir. Bu, arkadaşlar arasında “bir daha deneyelim” dedirtir.
-- **Görsel:** Prototipte her şey düz renkli kutu ve çizgi. Güzel çizimler, oyunun eğlenceli olduğu kanıtlandıktan sonra gelir.
+- **Görsel:** Prototipte her şey düz renkli kutu, kapsül ve silindir. Güzel modeller, oyunun eğlenceli olduğu kanıtlandıktan sonra gelir.
 
 ## Örnek bölümler ve engeller
 
@@ -93,17 +106,17 @@ Prototipin tek amacı tek bir soruyu cevaplamak: iki kişi bu karakteri 10 dakik
 
 - Menü, ayarlar, kayıt sistemi.
 - Ses ve müzik.
-- Çizimler (her şey düz renkli şekil).
+- 3D modeller ve dokular (her şey düz renkli basit şekil).
 - Gerçek online oynama (internetten oynamak için önce Remote Play Together denenir).
 - Steam ile ilgili her şey.
 
-Tahminim: haftada 8 ile 10 saat çalışan yeni başlayan biri için bu prototip 4 ile 8 hafta sürer. En belirsiz kısım fizikle çalışan karakterin “iyi hissettirmesi”, o yüzden ilk o denenir.
+Tahminim: haftada 8 ile 10 saat çalışan yeni başlayan biri için bu prototip 3D’de 6 ile 12 hafta sürer. En belirsiz kısım fizikle çalışan karakterin “iyi hissettirmesi”, o yüzden ilk o denenir.
 
 ## Yapım adımları
 
 Adımlar en riskli şeyi en başa koyacak şekilde sıralandı. Her adımın sonunda oynayıp bakabileceğin bir şey olur.
 
-1. **Godot’u tanı.** Godot 4’ün güncel sürümünü kur ve resmi belgelerdeki “ilk 2D oyunun” öğreticisini bitir. Bu, sahne, düğüm ve script mantığını öğretir (1 ile 2 hafta).
+1. **Godot’u tanı.** Godot 4’ün güncel sürümünü kur ve resmi belgelerdeki “ilk 3D oyunun” öğreticisini bitir. Bu, sahne, düğüm ve script mantığını öğretir (1 ile 2 hafta).
 2. **Boş oda.** Zemin ve duvarlardan oluşan tek bir sahne yap.
 3. **Düşen bez bebek.** Gövde, kafa ve dört uzvu fizik parçaları olarak birbirine bağla. Amaç sadece yere düşüp yayılması.
 4. **Tek kolu oynat.** Bir kolun ucunu dört tuşla bir hedefe doğru çek. Bu adım oyunun kalbi, “iyi hissettirene” kadar burada kal.
@@ -132,7 +145,7 @@ Planın bazı kısımları benim tahminim. Bunları senin cevaplarına göre gü
 
 - Oyun 4 kişilik tasarlanır, ama geliştirirken testler 2 kişiyle tek klavyede başlar.
 - 2 kişide çapraz uzuv dağılımı (sol kol + sağ bacak) daha komik olur.
-- Fizikle çalışan karakter en zor kısım. Fazla zorlarsa daha basit, yarı fiziksel bir karaktere geçilebilir.
+- 3D’de fizikle çalışan karakter en zor kısım. Fazla zorlarsa daha basit, yarı fiziksel bir karaktere geçilebilir.
 - Haftada yaklaşık 8 ile 10 saat ayırabileceğini varsaydım.
 
 **Sana sorular:**
@@ -140,7 +153,7 @@ Planın bazı kısımları benim tahminim. Bunları senin cevaplarına göre gü
 - [ ] Haftada kaç saat ayırabilirsin?
 - [ ] Evde kaç oyun kolu var? 4 kişilik test için 4 tane lazım.
 - [ ] Prototipi seninle test edecek arkadaşların var mı?
-- [ ] 2D mi kalalım, 3D’ye mi geçelim? Bilgisayarının özelliklerini (işlemci, ekran kartı, RAM) yazarsan karar kolaylaşır.
+- [ ] Bilgisayarının özellikleri ne (işlemci, ekran kartı, RAM)? 3D ayarlarını ona göre seçeriz.
 - [ ] Sahneler Türkiye’de mi geçsin (çay, dolmuş, apartman), yoksa evrensel mi kalsın?
 - [ ] İleride gerçek online oynama şart mı, yoksa Remote Play Together yeterli mi?
 - [ ] Kodlamaya geçince GitHub hesabında yeni bir ortak depo açalım mı?

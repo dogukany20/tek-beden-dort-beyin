@@ -22,7 +22,7 @@ Bu dosya ekibin ortak panosu. Kim ne yapıyor, neye karar verdik, neler hâlâ a
   - Oyuncu 4: sağ kol
 - **Tema:** Gündelik hayatın absürt zorlukları.
 - **İlk prototip:** Yataktan kalkıp kapıyı açmak (Günaydın bölümü).
-- Ayrıntılı plan: [docs/oyun-plani.md](docs/oyun-plani.md) (plan 3D'ye göre güncelleniyor, eski bölümlerde 2D geçebilir)
+- Ayrıntılı plan: [docs/oyun-plani.md](docs/oyun-plani.md)
 
 ## Açık sorular
 
