@@ -11,12 +11,13 @@ signal device_restored(player: PlayerData)
 const MAX_PLAYERS := 4
 
 ## Kaç kişi varsa uzuvlar böyle paylaşılır. Her satır bir oyuncunun uzuvları.
-## 2 kişide çapraz dağılım (plan önerisi): biri sol kol + sağ bacak, diğeri sağ kol + sol bacak.
+## 2 kişide çapraz dağılım (plan önerisi): biri sağ bacak + sol kol, diğeri sol bacak + sağ kol.
+## Satırda bacak önce: klavyede ilk aktif uzuv bacak olsun, oyun yürüyerek başlar.
 ## Satırların uzunluğu farklıysa (3 kişi) fazla uzuvlu satır önce kol kullanan oyuncuya verilir,
 ## çünkü kolda iki çubuk var ve iki uzvu aynı anda yönetebilir.
 const LIMB_LAYOUTS := {
 	1: [[Limb.Id.LEFT_LEG, Limb.Id.RIGHT_LEG, Limb.Id.LEFT_ARM, Limb.Id.RIGHT_ARM]],
-	2: [[Limb.Id.LEFT_ARM, Limb.Id.RIGHT_LEG], [Limb.Id.RIGHT_ARM, Limb.Id.LEFT_LEG]],
+	2: [[Limb.Id.RIGHT_LEG, Limb.Id.LEFT_ARM], [Limb.Id.LEFT_LEG, Limb.Id.RIGHT_ARM]],
 	3: [[Limb.Id.LEFT_LEG], [Limb.Id.RIGHT_LEG], [Limb.Id.LEFT_ARM, Limb.Id.RIGHT_ARM]],
 	4: [[Limb.Id.LEFT_LEG], [Limb.Id.RIGHT_LEG], [Limb.Id.LEFT_ARM], [Limb.Id.RIGHT_ARM]],
 }
@@ -82,6 +83,26 @@ func owner_of(limb: Limb.Id) -> PlayerData:
 func cycle_active_limb(player: PlayerData, step: int = 1) -> void:
 	if player.limbs.size() > step:
 		player.active_limb_slot = (player.active_limb_slot + step) % player.limbs.size()
+		players_changed.emit()
+
+
+## Bölümler çağırır: her oyuncu, verilen uzuvlardan elindeki ilkine geçer.
+## Ör. yataktan kalkarken focus_limbs([Limb.Id.LEFT_LEG, Limb.Id.RIGHT_LEG]),
+## kapıda focus_limbs([Limb.Id.LEFT_ARM, Limb.Id.RIGHT_ARM]). Bu uzuvlardan hiçbiri
+## olmayan oyuncu olduğu gibi kalır. Oyuncu sonra değiştir tuşuyla yine geçebilir.
+func focus_limbs(wanted: Array) -> void:
+	var changed := false
+	for p in players:
+		for i in p.limbs.size():
+			if not wanted.has(p.limbs[i]):
+				continue
+			# Kolda uzuvlar ikişer ikişer yönetilir (0-1, 2-3).
+			var slot := i - i % 2 if p.device_kind == PlayerData.DeviceKind.JOYPAD else i
+			if p.active_limb_slot != slot:
+				p.active_limb_slot = slot
+				changed = true
+			break
+	if changed:
 		players_changed.emit()
 
 

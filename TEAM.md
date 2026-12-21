@@ -100,9 +100,11 @@ enum Id { LEFT_LEG = 0, RIGHT_LEG = 1, LEFT_ARM = 2, RIGHT_ARM = 3 }
 | Kişi | Dağılım |
 | --- | --- |
 | 1 | Hepsi tek oyuncuda (kolda ikişer ikişer, Y ile çift değişir) |
-| 2 | Çapraz: Oyuncu 1 sol kol + sağ bacak, Oyuncu 2 sağ kol + sol bacak |
+| 2 | Çapraz: Oyuncu 1 sağ bacak + sol kol, Oyuncu 2 sol bacak + sağ kol. Klavyede bacakla başlanır |
 | 3 | İki kişiye birer bacak, üçüncüye iki kol. İki kol, kol kullanan ilk oyuncuya verilir |
 | 4 | Oyuncu 1 sol bacak, 2 sağ bacak, 3 sol kol, 4 sağ kol |
+
+**Aktif uzvu bölüm seçebilir:** Bir aşama belli uzuvları istiyorsa (yataktan kalkarken bacaklar, kapıda kollar) bölüm `PlayerManager.focus_limbs([Limb.Id.LEFT_LEG, Limb.Id.RIGHT_LEG])` çağırır; her oyuncu elindeki ilk uygun uzva geçer, arayüzdeki ● işaretleri kendiliğinden güncellenir (`players_changed`). Oyuncular sonra yine değiştir tuşuyla geçebilir.
 
 **Kol koparsa:** Lobide o oyuncu çıkar. Bölümde oyun duraklar, oyuncunun yeri ve uzuvları korunur. Kol yeniden bağlanınca kaldığı yerden devam eder; ya da boştaki bir kol veya klavye yarısı işlev tuşuna basarak onun yerini alır. Lobiye dönünce hâlâ kopuk olan oyuncu çıkar.
 
