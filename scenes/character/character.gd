@@ -54,7 +54,9 @@ func _physics_process(_delta: float) -> void:
 			var on_ground := _foot_supported(foot)
 			supported = supported or on_ground
 			var lift := 0.13 * aim.length() + (0.12 if _actions[index] else 0.0)
-			var target := anchor + right * (side * 0.09 + aim.x * 0.25)
+			# A neutral leg hangs directly under its hip. Widening the stance
+			# here keeps the motors pushing sideways into the floor at rest.
+			var target := anchor + right * (aim.x * 0.25)
 			target += forward * (-aim.y * 0.28) + Vector3.UP * (-0.47 + lift)
 			_drive_limb(limb, target, Vector3.DOWN, target - anchor)
 			if _previous_actions[index] and not _actions[index] and on_ground:
