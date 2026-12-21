@@ -102,7 +102,6 @@ Bir görevi alırken satırı "Yapılıyor"a taşı ve adını yaz. Bitince PR l
 | **C2.** `Limb`, `LimbCommand`, `InputRouter`, `PlayerManager` autoload'ları. Klavyede 2 kişilik test düzeni (WASD + Q, oklar + sağ Ctrl; Tab ile kişi başı uzuv değiştir), kol desteği | Claude | İlk teslim |
 | **C3.** `scenes/lobby/lobby.tscn`: tuşa basan oyuncu katılır, uzvu atanır, 1-3 kişide uzuvlar paylaştırılır | Claude | İlk teslim |
 | **C4.** `scenes/main/debug_character.tscn`: sözleşmeyi uygulayan geçici, fiziksiz karakter. Codex'in karakteri gelene kadar girişleri test etmek için | Claude | İlk teslim |
-| **X1.** `scenes/character/character.tscn`: 3D bez bebek, eklemler, `set_limb_command`, denge ve kavrama | Codex | C2'deki sözleşmeye göre; C1'i beklemeden başlayabilir |
 | **X2.** `scenes/levels/gunaydin.tscn`: oda, yatak, kapı, yeniden doğma, bitiş | Codex | |
 | **X3.** Kamera ve "kim hangi uzuv" arayüzü (`scenes/ui/`) | Codex | Oyuncu bilgisini `PlayerManager`'dan okur |
 | Online (host yetkili) | Claude | Prototipten sonra, gerekirse |
@@ -111,7 +110,9 @@ Bir görevi alırken satırı "Yapılıyor"a taşı ve adını yaz. Bitince PR l
 
 | Görev | Sorumlu | Branch |
 | --- | --- | --- |
-| | | |
+| **X1.** 3D karakter, uzuv komutları, denge ve kavrama | Codex | `codex/uzuv-fizigi` |
+
+X1 sahnesi `res://scenes/character/character.tscn` yolunda. Dünya zemini ve tutulabilir katı gövdeler fizik katmanı 1'de, karakter parçaları katman 2'de. Elin tutabileceği gövdeleri `grabbable` grubuna ekle. Kamera, gövdeyi takip etmek için karakterin `get_camera_target()` metodunu kullanabilir. Yön girdisinde `aim.y < 0` yukarı veya ileri anlamına gelir.
 
 ### Bitti
 

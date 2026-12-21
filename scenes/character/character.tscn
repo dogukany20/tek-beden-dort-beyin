@@ -1,0 +1,199 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/character/character.gd" id="1_character"]
+
+[sub_resource type="StandardMaterial3D" id="Material_Torso"]
+albedo_color = Color(0.11, 0.45, 0.47, 1)
+roughness = 0.82
+
+[sub_resource type="CapsuleMesh" id="Mesh_Torso"]
+material = SubResource("Material_Torso")
+radius = 0.24
+height = 0.68
+radial_segments = 16
+rings = 6
+
+[sub_resource type="CapsuleShape3D" id="Shape_Torso"]
+radius = 0.24
+height = 0.68
+
+[sub_resource type="StandardMaterial3D" id="Material_LeftLeg"]
+albedo_color = Color(0.98, 0.64, 0.22, 1)
+roughness = 0.82
+
+[sub_resource type="CapsuleMesh" id="Mesh_LeftLeg"]
+material = SubResource("Material_LeftLeg")
+radius = 0.115
+height = 0.82
+radial_segments = 16
+rings = 6
+
+[sub_resource type="CapsuleShape3D" id="Shape_LeftLeg"]
+radius = 0.115
+height = 0.82
+
+[sub_resource type="StandardMaterial3D" id="Material_RightLeg"]
+albedo_color = Color(0.32, 0.62, 0.92, 1)
+roughness = 0.82
+
+[sub_resource type="CapsuleMesh" id="Mesh_RightLeg"]
+material = SubResource("Material_RightLeg")
+radius = 0.115
+height = 0.82
+radial_segments = 16
+rings = 6
+
+[sub_resource type="CapsuleShape3D" id="Shape_RightLeg"]
+radius = 0.115
+height = 0.82
+
+[sub_resource type="StandardMaterial3D" id="Material_LeftArm"]
+albedo_color = Color(0.91, 0.32, 0.30, 1)
+roughness = 0.82
+
+[sub_resource type="CapsuleMesh" id="Mesh_LeftArm"]
+material = SubResource("Material_LeftArm")
+radius = 0.09
+height = 0.71
+radial_segments = 16
+rings = 6
+
+[sub_resource type="CapsuleShape3D" id="Shape_LeftArm"]
+radius = 0.09
+height = 0.71
+
+[sub_resource type="StandardMaterial3D" id="Material_RightArm"]
+albedo_color = Color(0.59, 0.42, 0.81, 1)
+roughness = 0.82
+
+[sub_resource type="CapsuleMesh" id="Mesh_RightArm"]
+material = SubResource("Material_RightArm")
+radius = 0.09
+height = 0.71
+radial_segments = 16
+rings = 6
+
+[sub_resource type="CapsuleShape3D" id="Shape_RightArm"]
+radius = 0.09
+height = 0.71
+
+[sub_resource type="SphereMesh" id="Mesh_Head"]
+material = SubResource("Material_Torso")
+radius = 0.19
+height = 0.38
+radial_segments = 16
+rings = 6
+
+[sub_resource type="SphereShape3D" id="Shape_Head"]
+radius = 0.19
+
+[node name="Character" type="Node3D" groups=["character"]]
+process_physics_priority = 10
+script = ExtResource("1_character")
+
+[node name="Torso" type="RigidBody3D" parent="."]
+position = Vector3(0, 1.15, 0)
+collision_layer = 2
+collision_mask = 1
+mass = 4.0
+can_sleep = false
+linear_damp = 0.7
+angular_damp = 1.2
+
+[node name="Mesh" type="MeshInstance3D" parent="Torso"]
+mesh = SubResource("Mesh_Torso")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Torso"]
+shape = SubResource("Shape_Torso")
+
+[node name="LeftLeg" type="RigidBody3D" parent="."]
+position = Vector3(-0.14, 0.45, 0)
+collision_layer = 2
+collision_mask = 1
+mass = 0.9
+can_sleep = false
+linear_damp = 0.7
+angular_damp = 1.2
+
+[node name="Mesh" type="MeshInstance3D" parent="LeftLeg"]
+mesh = SubResource("Mesh_LeftLeg")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LeftLeg"]
+shape = SubResource("Shape_LeftLeg")
+
+[node name="RightLeg" type="RigidBody3D" parent="."]
+position = Vector3(0.14, 0.45, 0)
+collision_layer = 2
+collision_mask = 1
+mass = 0.9
+can_sleep = false
+linear_damp = 0.7
+angular_damp = 1.2
+
+[node name="Mesh" type="MeshInstance3D" parent="RightLeg"]
+mesh = SubResource("Mesh_RightLeg")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RightLeg"]
+shape = SubResource("Shape_RightLeg")
+
+[node name="LeftArm" type="RigidBody3D" parent="."]
+position = Vector3(-0.52, 1.27, 0)
+collision_layer = 2
+collision_mask = 1
+mass = 0.65
+can_sleep = false
+linear_damp = 0.7
+angular_damp = 1.2
+
+[node name="Mesh" type="MeshInstance3D" parent="LeftArm"]
+rotation = Vector3(0, 0, 1.5707963)
+mesh = SubResource("Mesh_LeftArm")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LeftArm"]
+rotation = Vector3(0, 0, 1.5707963)
+shape = SubResource("Shape_LeftArm")
+
+[node name="RightArm" type="RigidBody3D" parent="."]
+position = Vector3(0.52, 1.27, 0)
+collision_layer = 2
+collision_mask = 1
+mass = 0.65
+can_sleep = false
+linear_damp = 0.7
+angular_damp = 1.2
+
+[node name="Mesh" type="MeshInstance3D" parent="RightArm"]
+rotation = Vector3(0, 0, 1.5707963)
+mesh = SubResource("Mesh_RightArm")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RightArm"]
+rotation = Vector3(0, 0, 1.5707963)
+shape = SubResource("Shape_RightArm")
+
+[node name="Head" type="MeshInstance3D" parent="Torso"]
+position = Vector3(0, 0.45, 0)
+mesh = SubResource("Mesh_Head")
+
+[node name="HeadCollision" type="CollisionShape3D" parent="Torso"]
+position = Vector3(0, 0.45, 0)
+shape = SubResource("Shape_Head")
+
+[node name="LeftHip" type="PinJoint3D" parent="."]
+position = Vector3(-0.14, 0.92, 0)
+node_a = NodePath("../Torso")
+node_b = NodePath("../LeftLeg")
+
+[node name="RightHip" type="PinJoint3D" parent="."]
+position = Vector3(0.14, 0.92, 0)
+node_a = NodePath("../Torso")
+node_b = NodePath("../RightLeg")
+
+[node name="LeftShoulder" type="PinJoint3D" parent="."]
+position = Vector3(-0.22, 1.39, 0)
+node_a = NodePath("../Torso")
+node_b = NodePath("../LeftArm")
+
+[node name="RightShoulder" type="PinJoint3D" parent="."]
+position = Vector3(0.22, 1.39, 0)
+node_a = NodePath("../Torso")
+node_b = NodePath("../RightArm")
