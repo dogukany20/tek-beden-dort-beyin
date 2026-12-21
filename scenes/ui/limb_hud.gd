@@ -19,6 +19,14 @@ func set_objective(title: String, instructions: String) -> void:
 	hint.text = instructions
 
 
+func set_checklist(completed_count: int) -> void:
+	var tasks := ["Yataktan kalk", "Anahtarı al", "Kapıyı aç", "Dışarı çık"]
+	var lines := PackedStringArray(["Bugün yapılacaklar"])
+	for index in tasks.size():
+		lines.append(("✓ " if index < completed_count else "□ ") + tasks[index])
+	%Checklist.text = "\n".join(lines)
+
+
 func _update_limbs() -> void:
 	for limb in Limb.ALL:
 		var player := PlayerManager.owner_of(limb)

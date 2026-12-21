@@ -5,6 +5,8 @@ const GRAB_RADIUS := 0.23
 const LIMB_STIFFNESS := 125.0
 const LIMB_DAMPING := 14.0
 
+@export var walking_assist := false
+
 @onready var torso: RigidBody3D = $Torso
 @onready var limbs: Array[RigidBody3D] = [$LeftLeg, $RightLeg, $LeftArm, $RightArm]
 @onready var anchors: Array[PinJoint3D] = [$LeftHip, $RightHip, $LeftShoulder, $RightShoulder]
@@ -50,6 +52,7 @@ func _physics_process(_delta: float) -> void:
 		forward = Vector3.UP.cross(right)
 
 	var supported := false
+	var walk_direction := Vector3.ZERO
 	for index in limbs.size():
 		var limb := limbs[index]
 		var left_side := index == Limb.Id.LEFT_LEG or index == Limb.Id.LEFT_ARM
@@ -57,14 +60,16 @@ func _physics_process(_delta: float) -> void:
 		var aim := _aims[index]
 		var anchor := torso.to_global(_anchor_offsets[index])
 		if index < Limb.Id.LEFT_ARM:
+			walk_direction += right * aim.x - forward * aim.y
 			var foot := limb.to_global(Vector3.DOWN * 0.29)
 			var on_ground := _foot_supported(foot)
 			supported = supported or on_ground
-			var lift := 0.13 * aim.length() + (0.12 if _actions[index] else 0.0)
+			var stride := 0.45 if walking_assist else 1.0
+			var lift := 0.13 * aim.length() * stride + (0.12 if _actions[index] else 0.0)
 			# A neutral leg hangs directly under its hip. Widening the stance
 			# here keeps the motors pushing sideways into the floor at rest.
-			var target := anchor + right * (aim.x * 0.25)
-			target += forward * (-aim.y * 0.28) + Vector3.UP * (-0.47 + lift)
+			var target := anchor + right * (aim.x * 0.25 * stride)
+			target += forward * (-aim.y * 0.28 * stride) + Vector3.UP * (-0.47 + lift)
 			_drive_limb(limb, target, Vector3.DOWN, target - anchor)
 			if _previous_actions[index] and not _actions[index] and on_ground:
 				var step := right * aim.x - forward * aim.y
@@ -77,10 +82,17 @@ func _physics_process(_delta: float) -> void:
 			_update_grab(index, limb.to_global(Vector3.RIGHT * side * 0.26))
 		_previous_actions[index] = _actions[index]
 
+	var walking := walking_assist and not walk_direction.is_zero_approx()
+	if walking and (supported or _foot_supported(torso.global_position - Vector3.UP * 1.0)):
+		var desired := walk_direction.limit_length() * 1.35
+		var velocity := torso.linear_velocity.slide(Vector3.UP)
+		torso.apply_central_force(((desired - velocity) * 32.0).limit_length(42.0))
+		supported = true
 	if supported:
 		var roll_and_pitch := torso.angular_velocity.slide(Vector3.UP)
 		var upright := torso.global_basis.y.cross(Vector3.UP)
-		torso.apply_torque(upright * 45.0 - roll_and_pitch * 6.0)
+		var strength := 72.0 if walking else 45.0
+		torso.apply_torque(upright * strength - roll_and_pitch * 6.0)
 
 
 func _drive_limb(

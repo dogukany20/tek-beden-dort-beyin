@@ -21,7 +21,9 @@ Bu dosya ekibin ortak panosu. Kim ne yapıyor, neye karar verdik, neler hâlâ a
   - Oyuncu 3: sol kol
   - Oyuncu 4: sağ kol
 - **Tema:** Gündelik hayatın absürt zorlukları.
-- **İlk prototip:** Yataktan kalkıp kapıyı açmak (Günaydın bölümü).
+- **İlk gün:** Geç Kaldık. Türk evinde alarm çalar, sabah görevleri görünür ve oyuncular anahtarı alıp evden çıkar. İlk oynanabilir taslak yatak odası, koridor ve antreyi kapsar.
+- **Kamera:** Açılış ortak birinci şahıs görüşüyle otomatik oynar. Alarm susturulup liste gösterilince kamera arkadan ve hafif yukarıdan takibe geçer. Uzuv kontrolü bu geçişten sonra başlar.
+- **Ev:** Odalar tek sahnede birbirine bağlıdır. Harita ve etkileşimler önce basit bloklarla sınanır. Son modeller, dokular ve dekor daha sonra hazırlanır.
 - Ayrıntılı plan: [docs/oyun-plani.md](docs/oyun-plani.md)
 
 ## Açık sorular
@@ -29,7 +31,6 @@ Bu dosya ekibin ortak panosu. Kim ne yapıyor, neye karar verdik, neler hâlâ a
 Bunlara doğukan karar verecek. Karar verilince "Verilen kararlar" bölümüne taşı.
 
 - **Performans:** Oyun 3D olacağı için doğukan'ın bilgisayarında akıcı çalışması gerekiyor. Görseller sade tutulacak, prototipte erken test edilecek.
-- **Senaryo:** "Cerrahın Kötü Günü" (Günaydın, Kahvaltı, İşe Geç Kaldık, Ameliyathane) öneri olarak duruyor.
 - **Online:** Öneri: ilk aşamada aynı ekran + Steam Remote Play Together, gerçek ağ kodu sonra ve host yetkili (aşağıdaki teknik sözleşmeye bak). doğukan onaylarsa kararlara taşınır.
 - **2-3 oyuncu:** Şimdilik "Oyuncu ve uzuv dağılımı" tablosu geçerli. Denedikten sonra doğukan isterse değişir.
 
@@ -138,8 +139,9 @@ Bir görevi alırken satırı "Yapılıyor"a taşı ve adını yaz. Bitince PR l
 | --- | --- | --- |
 | X2. Günaydın odası, yatak, kapı, yeniden doğma ve bitiş | Codex | `codex/gunaydin` |
 | X3. Takip kamerası ve uzuv arayüzü | Codex | `codex/gunaydin` |
+| İlk sabah. Otomatik açılış, görev listesi ve yatak odası–koridor–antre rotası | Codex | `codex/ilk-sabah` |
 
-Günaydın denemesi için `scenes/levels/gunaydin_playtest.tscn` sahnesini Godot'ta açıp F6'ya bas. Bu sahne, Günaydın bölümünü mevcut lobi ve bitiş ekranıyla başlatır. Bölüm sisteminde doğrudan yüklemek için `scenes/levels/gunaydin.tscn` kullanılabilir. Oda `completed` sinyalini kapı açılınca yayınlar.
+Günaydın'ı ana sahneden F5 ile veya `scenes/levels/gunaydin_playtest.tscn` sahnesinden F6 ile dene. İlk taslakta kontrol geldikten sonra iki bacağın işlev tuşuyla yataktan kalk, bacaklara yön vererek kilimi takip et, anahtarı tut ve ön kapıyı açıp eşiği geç. Oda `completed` sinyalini gövde eşikten geçince yayınlar. Banyo ve mutfak bu ilk rotanın ardından aynı eve bağlanacak.
 
 **Karakter notları (X1):** Sahne `res://scenes/character/character.tscn` yolunda. Dünya zemini ve tutulabilir katı gövdeler fizik katmanı 1'de, karakter parçaları katman 2'de. Elin tutabileceği gövdeleri `grabbable` grubuna ekle. Kamera, gövdeyi takip etmek için karakterin `get_camera_target()` metodunu kullanabilir. Yön girdisinde `aim.y < 0` yukarı veya ileri anlamına gelir.
 

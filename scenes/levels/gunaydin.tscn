@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scenes/levels/gunaydin.gd" id="1"]
 [ext_resource type="Script" path="res://scenes/levels/follow_camera.gd" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/ui/limb_hud.tscn" id="3"]
+[ext_resource type="Script" path="res://scenes/levels/morning_intro.gd" id="4"]
 
 [sub_resource type="Environment" id="Bedroom"]
 background_mode = 1
@@ -17,10 +18,10 @@ roughness = 0.85
 
 [sub_resource type="BoxMesh" id="Mesh_Floor"]
 material = SubResource("Mat_Floor")
-size = Vector3(7, 0.3, 6.6)
+size = Vector3(7, 0.3, 10.6)
 
 [sub_resource type="BoxShape3D" id="Shape_Floor"]
-size = Vector3(7, 0.3, 6.6)
+size = Vector3(7, 0.3, 10.6)
 
 [sub_resource type="StandardMaterial3D" id="Mat_BackLeft"]
 albedo_color = Color(0.44, 0.56, 0.56, 1)
@@ -164,6 +165,172 @@ material = SubResource("Mat_WindowBar")
 size = Vector3(0.055, 1.06, 0.055)
 
 
+[sub_resource type="StandardMaterial3D" id="Mat_HallLeft"]
+albedo_color = Color(0.39, 0.47, 0.45, 1)
+roughness = 0.86
+
+[sub_resource type="BoxMesh" id="Mesh_HallLeft"]
+material = SubResource("Mat_HallLeft")
+size = Vector3(0.16, 1.8, 4.02)
+
+[sub_resource type="BoxShape3D" id="Shape_HallLeft"]
+size = Vector3(0.16, 1.8, 4.02)
+
+[sub_resource type="StandardMaterial3D" id="Mat_HallRight"]
+albedo_color = Color(0.53, 0.57, 0.48, 1)
+roughness = 0.86
+
+[sub_resource type="BoxMesh" id="Mesh_HallRight"]
+material = SubResource("Mat_HallRight")
+size = Vector3(0.16, 1.8, 4.02)
+
+[sub_resource type="BoxShape3D" id="Shape_HallRight"]
+size = Vector3(0.16, 1.8, 4.02)
+
+[sub_resource type="StandardMaterial3D" id="Mat_EntryLeft"]
+albedo_color = Color(0.45, 0.48, 0.44, 1)
+roughness = 0.86
+
+[sub_resource type="BoxMesh" id="Mesh_EntryLeft"]
+material = SubResource("Mat_EntryLeft")
+size = Vector3(1.38, 2, 0.21)
+
+[sub_resource type="BoxShape3D" id="Shape_EntryLeft"]
+size = Vector3(1.38, 2, 0.21)
+
+[sub_resource type="StandardMaterial3D" id="Mat_EntryRight"]
+albedo_color = Color(0.53, 0.57, 0.48, 1)
+roughness = 0.86
+
+[sub_resource type="BoxMesh" id="Mesh_EntryRight"]
+material = SubResource("Mat_EntryRight")
+size = Vector3(1.2, 2, 0.21)
+
+[sub_resource type="BoxShape3D" id="Shape_EntryRight"]
+size = Vector3(1.2, 2, 0.21)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Runner"]
+albedo_color = Color(0.56, 0.19, 0.16, 1)
+roughness = 0.86
+
+[sub_resource type="BoxMesh" id="Mesh_Runner"]
+material = SubResource("Mat_Runner")
+size = Vector3(1.31, 0.025, 3.3)
+
+[sub_resource type="StandardMaterial3D" id="Mat_EntryTile"]
+albedo_color = Color(0.77, 0.66, 0.5, 1)
+roughness = 0.86
+
+[sub_resource type="BoxMesh" id="Mesh_EntryTile"]
+material = SubResource("Mat_EntryTile")
+size = Vector3(2.35, 0.026, 1.25)
+
+[sub_resource type="StandardMaterial3D" id="Mat_ClockBase"]
+albedo_color = Color(0.24, 0.14, 0.1, 1)
+roughness = 0.86
+
+[sub_resource type="BoxMesh" id="Mesh_ClockBase"]
+material = SubResource("Mat_ClockBase")
+size = Vector3(0.38, 0.19, 0.24)
+
+[sub_resource type="StandardMaterial3D" id="Mat_SideTable"]
+albedo_color = Color(0.32, 0.18, 0.11, 1)
+roughness = 0.86
+
+[sub_resource type="BoxMesh" id="Mesh_SideTable"]
+material = SubResource("Mat_SideTable")
+size = Vector3(0.65, 0.75, 0.61)
+
+[sub_resource type="BoxShape3D" id="Shape_SideTable"]
+size = Vector3(0.65, 0.75, 0.61)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Console"]
+albedo_color = Color(0.39, 0.21, 0.12, 1)
+roughness = 0.86
+
+[sub_resource type="BoxMesh" id="Mesh_Console"]
+material = SubResource("Mat_Console")
+size = Vector3(0.62, 0.91, 0.44)
+
+[sub_resource type="BoxShape3D" id="Shape_Console"]
+size = Vector3(0.62, 0.91, 0.44)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Mat"]
+albedo_color = Color(0.57, 0.35, 0.16, 1)
+roughness = 0.86
+
+[sub_resource type="BoxMesh" id="Mesh_Mat"]
+material = SubResource("Mat_Mat")
+size = Vector3(1.36, 0.027, 0.53)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Slipper"]
+albedo_color = Color(0.36, 0.18, 0.37, 1)
+roughness = 0.86
+
+[sub_resource type="BoxMesh" id="Mesh_Slipper"]
+material = SubResource("Mat_Slipper")
+size = Vector3(0.13, 0.11, 0.32)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Outside"]
+albedo_color = Color(0.66, 0.65, 0.57, 1)
+roughness = 0.86
+
+[sub_resource type="BoxMesh" id="Mesh_Outside"]
+material = SubResource("Mat_Outside")
+size = Vector3(2.6, 0.03, 1.55)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Ceiling"]
+albedo_color = Color(0.79, 0.7, 0.54, 1)
+roughness = 0.86
+
+[sub_resource type="QuadMesh" id="Mesh_Ceiling"]
+material = SubResource("Mat_Ceiling")
+size = Vector2(7, 3.25)
+
+[sub_resource type="StandardMaterial3D" id="Mat_KeyMetal"]
+albedo_color = Color(1, 0.73, 0.27, 1)
+roughness = 0.86
+
+[sub_resource type="BoxMesh" id="Mesh_KeyMetal"]
+material = SubResource("Mat_KeyMetal")
+size = Vector3(0.22, 0.062, 0.08)
+
+[sub_resource type="BoxShape3D" id="Shape_KeyMetal"]
+size = Vector3(0.22, 0.062, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Wardrobe"]
+albedo_color = Color(0.38, 0.23, 0.15, 1)
+roughness = 0.86
+
+[sub_resource type="BoxMesh" id="Mesh_Wardrobe"]
+material = SubResource("Mat_Wardrobe")
+size = Vector3(0.37, 1.58, 0.62)
+
+[sub_resource type="BoxShape3D" id="Shape_Wardrobe"]
+size = Vector3(0.37, 1.58, 0.62)
+
+[sub_resource type="BoxShape3D" id="Shape_ExitShape"]
+size = Vector3(1.51, 2.2, 0.84)
+
+[sub_resource type="StyleBoxFlat" id="IntroCard"]
+content_margin_left = 32.0
+content_margin_top = 24.0
+content_margin_right = 32.0
+content_margin_bottom = 24.0
+bg_color = Color(0.08, 0.13, 0.13, 0.96)
+corner_radius_top_left = 13
+corner_radius_top_right = 13
+corner_radius_bottom_left = 13
+corner_radius_bottom_right = 13
+
+[sub_resource type="StandardMaterial3D" id="Mat_IntroArm"]
+albedo_color = Color(0.73, 0.48, 0.36, 1)
+roughness = 0.84
+
+[sub_resource type="BoxMesh" id="Mesh_IntroArm"]
+material = SubResource("Mat_IntroArm")
+size = Vector3(0.49, 0.13, 0.14)
+
 [node name="Gunaydin" type="Node3D"]
 process_physics_priority = 20
 script = ExtResource("1")
@@ -182,23 +349,23 @@ position = Vector3(-1.08, 0.87, 1.06)
 rotation_degrees = Vector3(-90, 0, 0)
 
 [node name="FloorSpawn" type="Marker3D" parent="."]
-position = Vector3(0, 0.04, -0.54)
+position = Vector3(-0.17, 0.04, -0.4)
 
 [node name="FollowCamera" type="Camera3D" parent="."]
-current = true
 fov = 52.0
 script = ExtResource("2")
+offset = Vector3(0, 2.4, 3.6)
 
 [node name="LimbHud" parent="." instance=ExtResource("3")]
 
 [node name="Door" type="AnimatableBody3D" parent="." groups=["grabbable"]]
-position = Vector3(-0.99, 0, -1.28)
+position = Vector3(-0.99, 0, -5.15)
 
 [node name="GripPoint" type="Marker3D" parent="Door"]
 position = Vector3(1.29, 1.31, 0.19)
 
 [node name="Floor" type="StaticBody3D" parent="."]
-position = Vector3(0, -0.15, -0.4)
+position = Vector3(0, -0.15, -2.4)
 
 [node name="FloorMesh" type="MeshInstance3D" parent="Floor"]
 mesh = SubResource("Mesh_Floor")
@@ -299,3 +466,217 @@ mesh = SubResource("Mesh_Window")
 [node name="WindowBarMesh" type="MeshInstance3D" parent="."]
 position = Vector3(-2.14, 1.78, -1.18)
 mesh = SubResource("Mesh_WindowBar")
+
+[node name="CorridorSpawn" type="Marker3D" parent="."]
+position = Vector3(-0.17, 0.04, -2.56)
+
+[node name="IntroCamera" type="Camera3D" parent="."]
+position = Vector3(-1.08, 1.0, -0.22)
+rotation_degrees = Vector3(77, 0, 0)
+fov = 68.0
+script = ExtResource("4")
+
+[node name="AlarmSound" type="AudioStreamPlayer3D" parent="IntroCamera"]
+top_level = true
+position = Vector3(-1.94, 0.84, -0.89)
+volume_db = 1.0
+
+[node name="IntroOverlay" type="CanvasLayer" parent="IntroCamera"]
+layer = 9
+
+[node name="EyesTop" type="ColorRect" parent="IntroCamera/IntroOverlay"]
+anchor_right = 1.0
+anchor_bottom = 0.5
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="EyesBottom" type="ColorRect" parent="IntroCamera/IntroOverlay"]
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Caption" type="Label" parent="IntroCamera/IntroOverlay"]
+anchor_left = 0.1
+anchor_right = 0.9
+anchor_top = 0.82
+anchor_bottom = 0.92
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+text = "Alarm çalıyor"
+
+[node name="Checklist" type="PanelContainer" parent="IntroCamera/IntroOverlay"]
+visible = false
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -225.0
+offset_top = -150.0
+offset_right = 225.0
+offset_bottom = 150.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("IntroCard")
+
+[node name="Content" type="VBoxContainer" parent="IntroCamera/IntroOverlay/Checklist"]
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="IntroCamera/IntroOverlay/Checklist/Content"]
+theme_override_font_sizes/font_size = 32
+text = "Bugün yapılacaklar"
+
+[node name="Tasks" type="Label" parent="IntroCamera/IntroOverlay/Checklist/Content"]
+theme_override_font_sizes/font_size = 23
+text = "□ Yataktan kalk\n□ Anahtarı al\n□ Kapıyı aç\n□ Dışarı çık"
+
+[node name="AlarmClock" type="Node3D" parent="."]
+position = Vector3(-1.94, 0.85, -0.86)
+
+[node name="AlarmArm" type="MeshInstance3D" parent="."]
+visible = false
+position = Vector3(-1.0, 0.72, -0.48)
+rotation_degrees = Vector3(0, -18, 0)
+mesh = SubResource("Mesh_IntroArm")
+
+[node name="ClockMesh" type="MeshInstance3D" parent="AlarmClock"]
+mesh = SubResource("Mesh_ClockBase")
+
+[node name="ClockFace" type="Label3D" parent="AlarmClock"]
+position = Vector3(0, 0.01, 0.125)
+pixel_size = 0.0025
+font_size = 31
+outline_size = 3
+modulate = Color(1, 0.51, 0.34, 1)
+text = "08.47"
+
+[node name="Light" type="OmniLight3D" parent="AlarmClock"]
+position = Vector3(0, 0.04, 0.15)
+light_color = Color(1, 0.35, 0.17, 1)
+light_energy = 0.65
+omni_range = 0.36
+
+[node name="BedroomCeiling" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.75, 0.26)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("Mesh_Ceiling")
+
+[node name="KeyRest" type="Marker3D" parent="."]
+position = Vector3(0.42, 1.01, -4.54)
+
+[node name="HouseKey" type="RigidBody3D" parent="." groups=["grabbable"]]
+position = Vector3(0.42, 1.01, -4.54)
+mass = 0.25
+
+[node name="KeyShape" type="CollisionShape3D" parent="HouseKey"]
+shape = SubResource("Shape_KeyMetal")
+
+[node name="KeyMesh" type="MeshInstance3D" parent="HouseKey"]
+mesh = SubResource("Mesh_KeyMetal")
+
+[node name="KeyHint" type="Label3D" parent="HouseKey"]
+position = Vector3(0, 0.15, 0)
+billboard = 1
+pixel_size = 0.0035
+font_size = 26
+outline_size = 7
+modulate = Color(1, 0.88, 0.54, 1)
+text = "EV ANAHTARI"
+
+[node name="Exit" type="Area3D" parent="."]
+position = Vector3(-0.22, 0.95, -5.85)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="ExitShape" type="CollisionShape3D" parent="Exit"]
+shape = SubResource("Shape_ExitShape")
+
+[node name="HallLeft" type="StaticBody3D" parent="."]
+position = Vector3(-1.14, 0.9, -3.16)
+
+[node name="Mesh" type="MeshInstance3D" parent="HallLeft"]
+mesh = SubResource("Mesh_HallLeft")
+
+[node name="Shape" type="CollisionShape3D" parent="HallLeft"]
+shape = SubResource("Shape_HallLeft")
+
+[node name="HallRight" type="StaticBody3D" parent="."]
+position = Vector3(0.69, 0.9, -3.16)
+
+[node name="Mesh" type="MeshInstance3D" parent="HallRight"]
+mesh = SubResource("Mesh_HallRight")
+
+[node name="Shape" type="CollisionShape3D" parent="HallRight"]
+shape = SubResource("Shape_HallRight")
+
+[node name="EntryLeft" type="StaticBody3D" parent="."]
+position = Vector3(-1.68, 1, -5.15)
+
+[node name="Mesh" type="MeshInstance3D" parent="EntryLeft"]
+mesh = SubResource("Mesh_EntryLeft")
+
+[node name="Shape" type="CollisionShape3D" parent="EntryLeft"]
+shape = SubResource("Shape_EntryLeft")
+
+[node name="EntryRight" type="StaticBody3D" parent="."]
+position = Vector3(1.15, 1, -5.15)
+
+[node name="Mesh" type="MeshInstance3D" parent="EntryRight"]
+mesh = SubResource("Mesh_EntryRight")
+
+[node name="Shape" type="CollisionShape3D" parent="EntryRight"]
+shape = SubResource("Shape_EntryRight")
+
+[node name="SideTable" type="StaticBody3D" parent="."]
+position = Vector3(-1.94, 0.375, -0.89)
+
+[node name="Mesh" type="MeshInstance3D" parent="SideTable"]
+mesh = SubResource("Mesh_SideTable")
+
+[node name="Shape" type="CollisionShape3D" parent="SideTable"]
+shape = SubResource("Shape_SideTable")
+
+[node name="Console" type="StaticBody3D" parent="."]
+position = Vector3(0.68, 0.455, -4.68)
+
+[node name="Mesh" type="MeshInstance3D" parent="Console"]
+mesh = SubResource("Mesh_Console")
+
+[node name="Shape" type="CollisionShape3D" parent="Console"]
+shape = SubResource("Shape_Console")
+
+[node name="Wardrobe" type="StaticBody3D" parent="."]
+position = Vector3(0.72, 0.79, -4.19)
+
+[node name="Mesh" type="MeshInstance3D" parent="Wardrobe"]
+mesh = SubResource("Mesh_Wardrobe")
+
+[node name="Shape" type="CollisionShape3D" parent="Wardrobe"]
+shape = SubResource("Shape_Wardrobe")
+
+[node name="Kilim" type="MeshInstance3D" parent="."]
+position = Vector3(-0.23, 0.014, -2.89)
+mesh = SubResource("Mesh_Runner")
+
+[node name="EntryTile" type="MeshInstance3D" parent="."]
+position = Vector3(-0.25, 0.015, -4.78)
+mesh = SubResource("Mesh_EntryTile")
+
+[node name="Doormat" type="MeshInstance3D" parent="."]
+position = Vector3(-0.22, 0.02, -5.7)
+mesh = SubResource("Mesh_Mat")
+
+[node name="LeftSlipper" type="MeshInstance3D" parent="."]
+position = Vector3(-0.83, 0.075, -4.42)
+mesh = SubResource("Mesh_Slipper")
+
+[node name="RightSlipper" type="MeshInstance3D" parent="."]
+position = Vector3(-0.64, 0.075, -4.36)
+mesh = SubResource("Mesh_Slipper")
+
+[node name="Landing" type="MeshInstance3D" parent="."]
+position = Vector3(-0.2, 0.025, -6.33)
+mesh = SubResource("Mesh_Outside")

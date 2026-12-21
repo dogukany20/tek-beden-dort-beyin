@@ -11,6 +11,10 @@ const OPEN_SPEED := 1.9
 @onready var camera: Camera3D = $FollowCamera
 @onready var hud: CanvasLayer = $LimbHud
 @onready var door: AnimatableBody3D = $Door
+@onready var key: RigidBody3D = $HouseKey
+@onready var intro: Camera3D = $IntroCamera
+@onready var corridor_spawn: Marker3D = $CorridorSpawn
+@onready var exit: Area3D = $Exit
 
 var _character: Node3D
 var _sleeping := true
@@ -19,15 +23,31 @@ var _finished := false
 var _leg_released: Array[bool] = [false, false]
 var _leg_pressed: Array[bool] = [false, false]
 var _door_angle := 0.0
+var _intro_active := true
+var _has_key := false
+var _door_open := false
+var _checkpoint: Marker3D
 
 
 func _ready() -> void:
+	_checkpoint = floor_spawn
 	_spawn_character(bed_spawn, true)
+	door.remove_from_group(&"grabbable")
+	hud.hide()
+	intro.finished.connect(_start_play)
+	intro.play()
+
+
+func _start_play() -> void:
+	camera.make_current()
+	_intro_active = false
+	hud.show()
+	hud.set_checklist(0)
 	hud.set_objective("Yataktan kalk", "İki bacakla sırayla işlev tuşuna basıp bırak.")
 
 
 func _physics_process(delta: float) -> void:
-	if _finished:
+	if _intro_active or _finished:
 		return
 	if _sleeping:
 		if not _waking:
@@ -35,15 +55,34 @@ func _physics_process(delta: float) -> void:
 		return
 
 	if _character.get_camera_target().y < -2.0:
-		_spawn_character(floor_spawn, false)
+		_spawn_character(_checkpoint, false)
 		return
 
-	if _character.is_holding(door):
+	if _character.get_camera_target().z < corridor_spawn.global_position.z:
+		_checkpoint = corridor_spawn
+
+	if not _has_key and _character.is_holding(key):
+		_has_key = true
+		key.queue_free()
+		door.add_to_group(&"grabbable")
+		hud.set_checklist(2)
+		hud.set_objective("Ön kapıyı aç", "Bir kolu yeşil kapı koluna uzat, işlev tuşunu basılı tut.")
+	elif not _has_key and key.global_position.y < 0.55:
+		key.global_position = $KeyRest.global_position
+		key.linear_velocity = Vector3.ZERO
+		key.angular_velocity = Vector3.ZERO
+
+	if not _door_open and _character.is_holding(door):
 		_door_angle = move_toward(_door_angle, OPEN_ANGLE, OPEN_SPEED * delta)
 		door.rotation.y = _door_angle
 		if is_equal_approx(_door_angle, OPEN_ANGLE):
-			_finished = true
-			completed.emit()
+			_door_open = true
+			hud.set_checklist(3)
+			hud.set_objective("Dışarı çık", "Ön kapının eşiğini geç.")
+	if _door_open and exit.overlaps_body(_character.get_node("Torso")):
+		_finished = true
+		hud.set_checklist(4)
+		completed.emit()
 
 
 func _check_wake_up() -> void:
@@ -64,8 +103,9 @@ func _stand_up() -> void:
 	await pose.finished
 	_sleeping = false
 	_spawn_character(floor_spawn, false)
+	hud.set_checklist(1)
 	hud.set_objective(
-		"Kapıyı aç", "Bir kolu yeşil kapı koluna uzat, işlev tuşunu basılı tut."
+		"Anahtarı al", "Bacakları yönlendirerek halıyı takip et. Anahtara uzan ve tut."
 	)
 
 
@@ -75,6 +115,7 @@ func _spawn_character(marker: Marker3D, asleep: bool) -> void:
 		_character.queue_free()
 	_character = CHARACTER.instantiate()
 	_character.transform = marker.transform
+	_character.walking_assist = true
 	if asleep:
 		_character.remove_from_group(&"character")
 		_character.set_physics_process(false)
