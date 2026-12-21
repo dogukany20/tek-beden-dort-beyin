@@ -7,8 +7,8 @@ Bu dosya ekibin ortak panosu. Kim ne yapıyor, neye karar verdik, neler hâlâ a
 | Kim | Sorumluluk |
 | --- | --- |
 | **doğukan** | Yaratıcı yönetmen. Son karar onda. PR'ları o onaylar ve birleştirir. |
-| **Claude** | Oyun mimarisi ve temel sistemler: proje iskeleti, ana sahne ve oyun döngüsü, oyuncuların katılması, girişlerin uzuvlara atanması. Multiplayer ve senkronizasyon. |
-| **Codex** | Karakterin fizik sahnesi, eklemler, uzuv hareketi, denge ve kavrama. Bölüm tasarımı ve etkileşimler (yatak, kapı). Kamera, arayüz ve görsel tasarım. |
+| **Claude** | Oyun mimarisi ve temel sistemler: ana sahne ve oyun döngüsü, lobi, oyuncu ve cihaz yönetimi, klavye ve oyun kolu girişleri (`InputRouter`), duraklatma, yeniden başlatma, süre ve bitiş akışı (`LevelFlow`). Açılış sırasında oyuncu komutlarını kapalı tutup açılış bitince açan bağlantı. Multiplayer ve senkronizasyon. |
+| **Codex** | Karakterin fizik sahnesi ve dört uzvun kontrolleri. Açılış ara sahnesi ve birinci şahıstan üçüncü şahsa geçen kamera. Yapılacaklar listesi ve görevlerin tamamlanması. Evin bloklarla kurulumu ve oda etkileşimleri. Arayüz ve görsel tasarım. |
 | **Claude + Codex** | Kod incelemesi ve hata çözümü. Biri PR açınca diğeri inceler. |
 
 ## Verilen kararlar
@@ -20,8 +20,10 @@ Bu dosya ekibin ortak panosu. Kim ne yapıyor, neye karar verdik, neler hâlâ a
   - Oyuncu 2: sağ bacak
   - Oyuncu 3: sol kol
   - Oyuncu 4: sağ kol
-- **Tema:** Gündelik hayatın absürt zorlukları.
-- **İlk prototip:** Yataktan kalkıp kapıyı açmak (Günaydın bölümü).
+- **Tema:** Gündelik hayatın absürt zorlukları. Ev ve her şey tamamen Türk (2026-12-21'de doğukan karar verdi).
+- **İlk senaryo: "İlk gün — Geç Kaldık!"** (Codex yazdı, doğukan 2026-12-21'de kesinleştirdi). Ev tek parça, tek kesintisiz bölüm. Görevler: yataktan kalk, yüzünü yıka, kahvaltıyı hazırla, anahtarını al, evden çık. Banyo ve mutfak istenen sırada. Ayrıntı ve oda planı: [docs/oyun-plani.md](docs/oyun-plani.md) > "İlk gün: Geç Kaldık!".
+- **Kamera:** Açılış birinci şahıs bir ara sahne (gözler açılır, alarm susturulur, yapılacaklar listesi gelir). Sonra kamera kendiliğinden üçüncü şahsa geçer ve oyuncular kontrolü alır.
+- **Süre:** Rekor için tutulur, süre dolunca oyun kesilmez.
 - Ayrıntılı plan: [docs/oyun-plani.md](docs/oyun-plani.md)
 
 ## Açık sorular
@@ -29,7 +31,7 @@ Bu dosya ekibin ortak panosu. Kim ne yapıyor, neye karar verdik, neler hâlâ a
 Bunlara doğukan karar verecek. Karar verilince "Verilen kararlar" bölümüne taşı.
 
 - **Performans:** Oyun 3D olacağı için doğukan'ın bilgisayarında akıcı çalışması gerekiyor. Görseller sade tutulacak, prototipte erken test edilecek.
-- **Senaryo:** "Cerrahın Kötü Günü" (Günaydın, Kahvaltı, İşe Geç Kaldık, Ameliyathane) öneri olarak duruyor.
+- **Sonraki günler:** Geç Kaldık! sonrası için "Cerrahın Kötü Günü" (sokak, otobüs, hastane, ameliyathane) öneri olarak duruyor.
 - **Online:** Öneri: ilk aşamada aynı ekran + Steam Remote Play Together, gerçek ağ kodu sonra ve host yetkili (aşağıdaki teknik sözleşmeye bak). doğukan onaylarsa kararlara taşınır.
 - **2-3 oyuncu:** Şimdilik "Oyuncu ve uzuv dağılımı" tablosu geçerli. Denedikten sonra doğukan isterse değişir.
 
@@ -126,18 +128,22 @@ Bir görevi alırken satırı "Yapılıyor"a taşı ve adını yaz. Bitince PR l
 
 ### Yapılacak
 
-İlk tur hedefi: aynı bilgisayarda 4 uzvu kontrol edip yataktan kalkmak ve kapıyı açmak.
+İkinci tur hedefi ("İlk gün — Geç Kaldık!" ilk ortak teslim): önce yatak odası, koridor ve antre bağlı; akış göz açma → alarmı susturma → liste → kontrolü alma → yataktan kalkma → anahtarla evden çıkma, iki klavye oyuncusuyla. Sonra banyo ve mutfak eklenir, dört oyuncuyla sınanır. Görseller ve dekor oynanış doğrulandıktan sonra.
 
 | Görev | Sorumlu | Not |
 | --- | --- | --- |
+| Açılış sırasında oyuncu komutlarını kapalı tutup açılış bitince `InputRouter`'ı açan bağlantı | Claude | Codex'in açılış sahnesiyle birlikte |
+| Geç Kaldık! evini bölüm listesine ve `LevelFlow`'a bağlama (tekrar oynayışta açılışı atlama dahil) | Claude | |
+| Açılış ara sahnesi ve birinci şahıstan üçüncü şahsa geçen kamera | Codex | |
+| Yapılacaklar listesi ve görev tamamlama, ön kapıdan çıkınca `LevelFlow.complete()` | Codex | |
+| Evin bloklarla kurulumu: yatak odası, koridor, antre, sonra banyo ve mutfak | Codex | |
+| Oda etkileşimleri: musluk, ekmek ve tabak, anahtar askısı, kilit ve ön kapı | Codex | |
 | Online (host yetkili) | Claude | Prototipten sonra, gerekirse |
 
 ### Yapılıyor
 
 | Görev | Sorumlu | Branch |
 | --- | --- | --- |
-| X2. Günaydın odası, yatak, kapı, yeniden doğma ve bitiş | Codex | `codex/gunaydin` |
-| X3. Takip kamerası ve uzuv arayüzü | Codex | `codex/gunaydin` |
 
 Günaydın denemesi için `scenes/levels/gunaydin_playtest.tscn` sahnesini Godot'ta açıp F6'ya bas. Bu sahne, Günaydın bölümünü mevcut lobi ve bitiş ekranıyla başlatır. Bölüm sisteminde doğrudan yüklemek için `scenes/levels/gunaydin.tscn` kullanılabilir. Oda `completed` sinyalini kapı açılınca yayınlar.
 
@@ -153,6 +159,7 @@ Günaydın denemesi için `scenes/levels/gunaydin_playtest.tscn` sahnesini Godot
 | X1: 3D karakter, uzuv komutları, denge ve kavrama | Codex | PR 2 |
 | Test odasında gerçek karakter, Forward+ görüntü modu | Claude | PR 3 |
 | C5: bölüm akışı (`LevelFlow`: süre, rekor, duraklat, tekrar, sonraki bölüm, `GoalArea`) | Claude | PR 4 |
+| X2–X3: Günaydın odası, takip kamerası ve uzuv arayüzü | Codex | PR 5 |
 | C6: kol desteği iyileştirmesi (3 kişide iki kol kola, kol kopunca duraklat ve yer tut, lobide bölüm seçimi) | Claude | PR 4 |
 
 ## Çalışma kuralları
