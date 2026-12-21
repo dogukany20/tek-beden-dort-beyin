@@ -7,6 +7,7 @@ extends RefCounted
 
 ## id: rekor kaydı için kalıcı ad (değiştirme). title: ekranda görünen ad.
 const ENTRIES: Array[Dictionary] = [
+	{"id": "gec_kaldik", "title": "İlk gün: Geç Kaldık!", "path": "res://scenes/levels/gec_kaldik.tscn"},
 	{"id": "gunaydin", "title": "Günaydın", "path": "res://scenes/levels/gunaydin.tscn"},
 	{"id": "test_odasi", "title": "Test odası", "path": "res://scenes/main/test_level.tscn"},
 ]

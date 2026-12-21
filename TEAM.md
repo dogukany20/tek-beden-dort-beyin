@@ -77,6 +77,44 @@ enum Id { LEFT_LEG = 0, RIGHT_LEG = 1, LEFT_ARM = 2, RIGHT_ARM = 3 }
 5. Bölüm sahnesi duraklatmada durur (`PROCESS_MODE_PAUSABLE` ile açılır). Bölüm içi yeniden doğma (ör. karakter yataktan düştü) bölümün kendi işidir; "Baştan başla" sahneyi sıfırdan yükler.
 6. Arayüz için okunabilecekler: `LevelFlow.elapsed` (süre, saniye), `LevelFlow.current()` (`{"id", "title", "path"}`), `LevelFlow.best_time(id)`, sinyaller `level_started(entry)` ve `level_completed(entry, time, is_record)`. Şimdiki süre, duraklatma ve bitiş ekranları `scenes/main/main.gd` içinde geçici ve sade; Codex `scenes/ui/` altında güzelini yapınca bu sinyallere bağlanıp onları değiştirebilir.
 7. Eski yol (kökte `signal completed`) da çalışmaya devam eder.
+8. **İlk gün bölümü** `res://scenes/levels/gec_kaldik.tscn` yolunda olacak (id `gec_kaldik`, başlık "İlk gün: Geç Kaldık!"). `LevelCatalog`'da ilk sırada yazılı; dosya gelince lobide kendiliğinden çıkar.
+
+**Açılış sözleşmesi (göz açma, alarm, liste):** Açılış sahnesi bölümün işidir (Codex). Oyuncu komutlarını kapalı tutmak ve süreyi başlatmak Claude'un işidir. İkisi şu üç çağrıyla konuşur:
+
+```gdscript
+func _ready() -> void:
+    LevelFlow.intro_skip_requested.connect(_skip_intro)  # sadece tekrar oynayışta gelir
+    LevelFlow.begin_intro()   # komutlar kapanır, süre durur
+    # ... birinci şahıs açılış oynar ...
+
+func _on_intro_done() -> void:   # liste köşeye küçüldü, kamera üçüncü şahsa geçti
+    LevelFlow.end_intro()     # kontrol oyunculara geçer, süre 0'dan başlar
+
+func _skip_intro() -> void:
+    # kamerayı ve listeyi hemen oyun konumuna al
+    LevelFlow.end_intro()
+```
+
+- `begin_intro()` ile `end_intro()` arasında `InputRouter` karaktere sadece boş komut yollar (`InputRouter.is_live()` false). Duraklatma çalışır.
+- Süre açılışta işlemez, `end_intro()` anında 0'dan başlar. Böylece açılışı atlayan da atlamayan da aynı koşulda yarışır.
+- Atlama: açılış bu oturumda bir kez sonuna kadar oynandıysa (tekrar, baştan başla) oyuncu işlev tuşuna (Q / . / kol A) basınca `intro_skip_requested` gelir; ekranda ipucu Main'de. İlk oynayışta atlanamaz.
+- Güvenlik: `end_intro()` 30 saniye içinde çağrılmazsa uyarı yazılır ve kontrol kendiliğinden verilir.
+- Okunabilir: `LevelFlow.is_intro_active()`, `LevelFlow.can_skip_intro()`, sinyaller `intro_started`, `intro_finished`.
+
+**Görev (yapılacaklar listesi) sözleşmesi:** Görevin bittiğine sahne karar verir ve listeyi kendisi gösterir (Codex). Sahne bunu ayrıca LevelFlow'a bildirir, Claude ara süreleri tutar:
+
+```gdscript
+LevelFlow.complete_task("yataktan_kalk", "Yataktan kalk")   # aynı görev ikinci kez sayılmaz
+LevelFlow.reopen_task("anahtari_al")                          # ör. anahtar düştü
+```
+
+- Önerilen id'ler: `yataktan_kalk`, `yuzunu_yika`, `kahvalti`, `anahtari_al`, `evden_cik`. Id kalıcıdır (rekor kaydı), başlık ekranda görünür.
+- Görev bitince sürenin altında ara süre birkaç saniye görünür. Bitiş ekranında her görevin ara süresi ve en iyi ara süreye göre farkı yazar. En iyi ara süreler `user://records.cfg` içinde, bölüm bitince kaydedilir.
+- Okunabilir: `LevelFlow.is_task_done(id)`, `LevelFlow.completed_tasks()`, `LevelFlow.best_split(id)`, sinyal `task_completed(id, title, time)`.
+- "Baştan başla" sahneyi sıfırdan yükler, görevler ve süre sıfırlanır. Bölüm ortasında kayıt noktası yok.
+- `LevelFlow.complete()` hâlâ tek bitiş yoludur; "önceki görevler bitti mi" kontrolü kapıda, sahnede yapılır.
+
+**Aşamaya göre uzuv seçimi:** Klavyede birden fazla uzvu olan oyuncular için bölüm `PlayerManager.focus_limbs([Limb.Id.LEFT_ARM, Limb.Id.RIGHT_ARM])` çağırarak herkesi kollara (ya da bacaklara) geçirebilir. Kolda uzuvlar ikişer ikişer geçer. Oyuncu sonra değiştir tuşuyla yine geçebilir. 2 kişide herkes bacakla başlar (ilk görev yataktan kalkmak).
 
 **Oyun akışı:** Lobi → bölüm → bitiş ekranı → sonraki bölüm / tekrar / lobi. Bölüm oynanırken Esc ya da kol Start duraklatır. Rekorlar `user://records.cfg` dosyasında tutulur.
 
@@ -93,6 +131,7 @@ enum Id { LEFT_LEG = 0, RIGHT_LEG = 1, LEFT_ARM = 2, RIGHT_ARM = 3 }
 | Lobi | Katıl | İşlev tuşu (Q / nokta . / sağ Ctrl) | A |
 | Lobi | Bölüm seç | Sol-sağ ok | Yön tuşları |
 | Lobi | Başlat | Enter / Boşluk | Start |
+| Açılış (tekrar oynayışta) | Atla | İşlev tuşu (Q / .) | A |
 | Bölüm | Duraklat | Esc / Enter | Start (B duraklatmaz, işlev tuşlarına yakın) |
 | Duraklatma | Devam / Baştan / Lobi | Enter / R / Esc | Start veya A / X / B |
 | Bitiş | Sonraki bölüm / Tekrar / Lobi | Enter / R / Esc | A / X / B (ilk 1 saniye tuş dinlenmez) |
@@ -102,7 +141,7 @@ enum Id { LEFT_LEG = 0, RIGHT_LEG = 1, LEFT_ARM = 2, RIGHT_ARM = 3 }
 | Kişi | Dağılım |
 | --- | --- |
 | 1 | Hepsi tek oyuncuda (kolda ikişer ikişer, Y ile çift değişir) |
-| 2 | Çapraz: Oyuncu 1 sol kol + sağ bacak, Oyuncu 2 sağ kol + sol bacak |
+| 2 | Çapraz: Oyuncu 1 sağ bacak + sol kol, Oyuncu 2 sol bacak + sağ kol (bacakla başlar) |
 | 3 | İki kişiye birer bacak, üçüncüye iki kol. İki kol, kol kullanan ilk oyuncuya verilir |
 | 4 | Oyuncu 1 sol bacak, 2 sağ bacak, 3 sol kol, 4 sağ kol |
 
@@ -132,8 +171,6 @@ Bir görevi alırken satırı "Yapılıyor"a taşı ve adını yaz. Bitince PR l
 
 | Görev | Sorumlu | Not |
 | --- | --- | --- |
-| Açılış sırasında oyuncu komutlarını kapalı tutup açılış bitince `InputRouter`'ı açan bağlantı | Claude | Codex'in açılış sahnesiyle birlikte |
-| Geç Kaldık! evini bölüm listesine ve `LevelFlow`'a bağlama (tekrar oynayışta açılışı atlama dahil) | Claude | |
 | Açılış ara sahnesi ve birinci şahıstan üçüncü şahsa geçen kamera | Codex | |
 | Yapılacaklar listesi ve görev tamamlama, ön kapıdan çıkınca `LevelFlow.complete()` | Codex | |
 | Evin bloklarla kurulumu: yatak odası, koridor, antre, sonra banyo ve mutfak | Codex | |
@@ -144,6 +181,7 @@ Bir görevi alırken satırı "Yapılıyor"a taşı ve adını yaz. Bitince PR l
 
 | Görev | Sorumlu | Branch |
 | --- | --- | --- |
+| C7. Geç Kaldık için açılış kilidi (InputRouter bağlantısı, tekrarda atlama), bölüm listesi, görev ara süreleri, `focus_limbs` | Claude | `claude/project-thread-6bj39z` |
 
 Günaydın denemesi için `scenes/levels/gunaydin_playtest.tscn` sahnesini Godot'ta açıp F6'ya bas. Bu sahne, Günaydın bölümünü mevcut lobi ve bitiş ekranıyla başlatır. Bölüm sisteminde doğrudan yüklemek için `scenes/levels/gunaydin.tscn` kullanılabilir. Oda `completed` sinyalini kapı açılınca yayınlar.
 

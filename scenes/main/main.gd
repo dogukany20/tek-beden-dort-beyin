@@ -10,6 +10,8 @@ const LOBBY_SCENE := preload("res://scenes/lobby/lobby.tscn")
 ## Bitiş ekranı açılınca bu kadar saniye tuş dinlenmez; kapıyı açarken basılı
 ## tutulan işlev tuşu ekranı hemen geçmesin.
 const FINISH_INPUT_DELAY := 1.0
+## Görev bitince sürenin altında ara süre bu kadar saniye görünür.
+const SPLIT_TOAST_TIME := 3.0
 
 ## Dolu ise lobideki seçim yerine bu sahne açılır (bir bölümü hızlıca denemek için,
 ## ör. scenes/levels/gunaydin_playtest.tscn). Normalde boş; sıra LevelCatalog'da.
@@ -22,6 +24,8 @@ var _finish_time_ms := 0
 
 var _hud: CanvasLayer
 var _timer_label: Label
+var _split_label: Label
+var _split_hide_ms := 0
 var _overlay: CanvasLayer
 var _overlay_label: Label
 
@@ -31,6 +35,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_ui()
 	LevelFlow.level_completed.connect(_on_level_completed)
+	LevelFlow.task_completed.connect(_on_task_completed)
 	PlayerManager.device_lost.connect(_on_device_lost)
 	PlayerManager.device_restored.connect(_on_device_restored)
 	show_lobby()
@@ -74,6 +79,7 @@ func start_level(index: int) -> void:
 	_hide_overlay()
 	PlayerManager.hold_disconnected = true
 	_hud.visible = true
+	_split_label.text = ""
 	LevelFlow.begin(entry)
 	_swap(level)
 	# Bölüm sırasında kopmuş bir kol varsa hemen göster.
@@ -117,8 +123,22 @@ func resume() -> void:
 
 
 func _process(_delta: float) -> void:
-	if _hud.visible:
-		_timer_label.text = "%s   %s" % [LevelFlow.current().get("title", ""), LevelFlow.format_time(LevelFlow.elapsed)]
+	if not _hud.visible:
+		return
+	var title: String = LevelFlow.current().get("title", "")
+	if LevelFlow.is_intro_active():
+		# Açılışta süre işlemiyor; tekrar oynayışta atlama ipucu.
+		_timer_label.text = title
+		_split_label.text = "Açılışı atla: işlev tuşu (Q / . / Kol A)" if LevelFlow.can_skip_intro() else ""
+		return
+	_timer_label.text = "%s   %s" % [title, LevelFlow.format_time(LevelFlow.elapsed)]
+	if Time.get_ticks_msec() > _split_hide_ms:
+		_split_label.text = ""
+
+
+func _on_task_completed(_task_id: String, title: String, time: float) -> void:
+	_split_label.text = "✓ %s   %s" % [title, LevelFlow.format_time(time)]
+	_split_hide_ms = Time.get_ticks_msec() + int(SPLIT_TOAST_TIME * 1000.0)
 
 
 func _on_level_completed(entry: Dictionary, time: float, is_record: bool) -> void:
@@ -132,6 +152,16 @@ func _on_level_completed(entry: Dictionary, time: float, is_record: bool) -> voi
 	lines.append("Süre: %s%s" % [LevelFlow.format_time(time), "   Yeni rekor!" if is_record else ""])
 	if not is_record:
 		lines.append("Rekor: %s" % LevelFlow.format_time(LevelFlow.best_time(entry["id"])))
+	var tasks := LevelFlow.completed_tasks()
+	if not tasks.is_empty():
+		lines.append("")
+		for task in tasks:
+			var line := "%s   %s" % [task["title"], LevelFlow.format_time(task["time"])]
+			var prev: float = task.get("best_before", -1.0)
+			if prev >= 0.0:
+				var diff: float = task["time"] - prev
+				line += "   (%s%s)" % ["-" if diff < 0.0 else "+", LevelFlow.format_time(absf(diff))]
+			lines.append(line)
 	lines.append("")
 	if has_next_level():
 		lines.append("Sonraki bölüm: Enter / Kol A")
@@ -166,6 +196,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			var keyboard_back: bool = button == InputRouter.Press.BACK and decoded["kind"] != PlayerData.DeviceKind.JOYPAD
 			if button == InputRouter.Press.START or keyboard_back:
 				pause()
+			elif button == InputRouter.Press.ACTION and LevelFlow.can_skip_intro():
+				LevelFlow.request_intro_skip()
 			else:
 				handled = false
 		State.PAUSED:
@@ -236,6 +268,9 @@ func _set_paused(value: bool) -> void:
 
 func _swap(scene: Node) -> void:
 	if is_instance_valid(_current):
+		# Hemen ağaçtan çıkar: eski bölüm silinmeyi beklerken bir kare daha çalışıp
+		# yenisinin açılışını (LevelFlow.end_intro) ya da bitişini etkilemesin.
+		remove_child(_current)
 		_current.queue_free()
 	_current = scene
 	add_child(scene)
@@ -254,6 +289,16 @@ func _build_ui() -> void:
 	_timer_label.add_theme_color_override(&"font_outline_color", Color.BLACK)
 	_timer_label.add_theme_constant_override(&"outline_size", 6)
 	_hud.add_child(_timer_label)
+	_split_label = Label.new()
+	_split_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_split_label.offset_left = -560
+	_split_label.offset_right = -16
+	_split_label.offset_top = 46
+	_split_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_split_label.add_theme_font_size_override(&"font_size", 20)
+	_split_label.add_theme_color_override(&"font_outline_color", Color.BLACK)
+	_split_label.add_theme_constant_override(&"outline_size", 5)
+	_hud.add_child(_split_label)
 	add_child(_hud)
 
 	_overlay = CanvasLayer.new()
