@@ -30,7 +30,7 @@ const KEYBOARD_LAYOUTS := {
 	},
 }
 
-## false iken komut gönderilmez (ör. lobide).
+## false iken komut gönderilmez (ör. lobide). Main yönetir.
 var enabled := false
 
 var _commands := {}
@@ -42,6 +42,12 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for limb in Limb.ALL:
 		_commands[limb] = LimbCommand.idle(limb)
+
+
+## Oyuncu komutları şu an karaktere gidiyor mu. Açılış sahnesi sürerken
+## (LevelFlow.is_intro_active()) enabled açık olsa da false: karakter boş komut alır.
+func is_live() -> bool:
+	return enabled and not LevelFlow.is_intro_active()
 
 
 ## Bu uzva bu adımda gönderilen son komut (arayüz ve hata ayıklama için).
@@ -109,7 +115,7 @@ func _input(event: InputEvent) -> void:
 		if event.pressed:
 			_pressed_keys[_key_id(event.physical_keycode, _ANY)] = true
 
-	if not enabled:
+	if not is_live():
 		return
 	var decoded := decode_event(event)
 	if decoded.get("button") == Press.SWITCH:
@@ -128,9 +134,9 @@ func _notification(what: int) -> void:
 func _physics_process(_delta: float) -> void:
 	for limb in Limb.ALL:
 		_commands[limb] = LimbCommand.idle(limb)
-	# Kapalıyken de (bitiş ekranı) boş komut gönderilir: karakter son komutta
+	# Kapalıyken de (bitiş ekranı, açılış) boş komut gönderilir: karakter son komutta
 	# takılı kalmasın, ör. el kapıyı tutmaya devam etmesin.
-	if enabled:
+	if is_live():
 		for p in PlayerManager.players:
 			_read_player(p)
 
