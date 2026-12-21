@@ -507,6 +507,7 @@ position = Vector3(-0.17, 0.04, -0.4)
 fov = 52.0
 script = ExtResource("2")
 offset = Vector3(0, 2.4, 3.6)
+cutaway_walls = true
 
 [node name="LimbHud" parent="." instance=ExtResource("3")]
 
@@ -528,7 +529,7 @@ shape = SubResource("Shape_Floor")
 [node name="BackLeft" type="StaticBody3D" parent="."]
 position = Vector3(-2.25, 1.5, -1.35)
 
-[node name="BackLeftMesh" type="MeshInstance3D" parent="BackLeft"]
+[node name="BackLeftMesh" type="MeshInstance3D" parent="BackLeft" groups=["camera_wall"]]
 mesh = SubResource("Mesh_BackLeft")
 
 [node name="BackLeftCollision" type="CollisionShape3D" parent="BackLeft"]
@@ -537,7 +538,7 @@ shape = SubResource("Shape_BackLeft")
 [node name="BackRight" type="StaticBody3D" parent="."]
 position = Vector3(2.03, 1.5, -1.35)
 
-[node name="BackRightMesh" type="MeshInstance3D" parent="BackRight"]
+[node name="BackRightMesh" type="MeshInstance3D" parent="BackRight" groups=["camera_wall"]]
 mesh = SubResource("Mesh_BackRight")
 
 [node name="BackRightCollision" type="CollisionShape3D" parent="BackRight"]
@@ -546,7 +547,7 @@ shape = SubResource("Shape_BackRight")
 [node name="Lintel" type="StaticBody3D" parent="."]
 position = Vector3(-0.21, 2.64, -1.35)
 
-[node name="LintelMesh" type="MeshInstance3D" parent="Lintel"]
+[node name="LintelMesh" type="MeshInstance3D" parent="Lintel" groups=["camera_wall"]]
 mesh = SubResource("Mesh_Lintel")
 
 [node name="LintelCollision" type="CollisionShape3D" parent="Lintel"]
@@ -555,14 +556,14 @@ shape = SubResource("Shape_Lintel")
 [node name="LeftWall" type="StaticBody3D" parent="."]
 position = Vector3(-3.45, 1.5, -0.7)
 
-[node name="LeftWallMesh" type="MeshInstance3D" parent="LeftWall"]
+[node name="LeftWallMesh" type="MeshInstance3D" parent="LeftWall" groups=["camera_wall"]]
 mesh = SubResource("Mesh_LeftWall")
 
 [node name="LeftWallCollision" type="CollisionShape3D" parent="LeftWall"]
 shape = SubResource("Shape_LeftWall")
 
-[node name="BaseboardMesh" type="MeshInstance3D" parent="."]
-position = Vector3(-2.25, 0.15, -1.2)
+[node name="BaseboardMesh" type="MeshInstance3D" parent="BackLeft/BackLeftMesh"]
+position = Vector3(0, -1.35, 0.15)
 mesh = SubResource("Mesh_Baseboard")
 
 [node name="BedFrame" type="StaticBody3D" parent="."]
@@ -595,7 +596,7 @@ mesh = SubResource("Mesh_Quilt")
 position = Vector3(0, 0.011, -0.17)
 mesh = SubResource("Mesh_Rug")
 
-[node name="DoorPanelMesh" type="MeshInstance3D" parent="Door"]
+[node name="DoorPanelMesh" type="MeshInstance3D" parent="Door" groups=["camera_wall"]]
 position = Vector3(0.77, 1.1, 0)
 mesh = SubResource("Mesh_DoorPanel")
 
@@ -611,12 +612,12 @@ mesh = SubResource("Mesh_Handle")
 position = Vector3(1.29, 1.31, 0.13)
 shape = SubResource("Shape_Handle")
 
-[node name="WindowMesh" type="MeshInstance3D" parent="."]
-position = Vector3(-2.14, 1.78, -1.224)
+[node name="WindowMesh" type="MeshInstance3D" parent="BackLeft/BackLeftMesh"]
+position = Vector3(0.11, 0.28, 0.126)
 mesh = SubResource("Mesh_Window")
 
-[node name="WindowBarMesh" type="MeshInstance3D" parent="."]
-position = Vector3(-2.14, 1.78, -1.18)
+[node name="WindowBarMesh" type="MeshInstance3D" parent="BackLeft/BackLeftMesh"]
+position = Vector3(0.11, 0.28, 0.17)
 mesh = SubResource("Mesh_WindowBar")
 
 [node name="CorridorSpawn" type="Marker3D" parent="."]
@@ -749,7 +750,7 @@ shape = SubResource("Shape_ExitShape")
 [node name="HallLeft" type="StaticBody3D" parent="."]
 position = Vector3(-1.14, 0.7, -3.96)
 
-[node name="Mesh" type="MeshInstance3D" parent="HallLeft"]
+[node name="Mesh" type="MeshInstance3D" parent="HallLeft" groups=["camera_wall"]]
 mesh = SubResource("Mesh_HallLeft")
 
 [node name="Shape" type="CollisionShape3D" parent="HallLeft"]
@@ -758,7 +759,7 @@ shape = SubResource("Shape_HallLeft")
 [node name="HallRight" type="StaticBody3D" parent="."]
 position = Vector3(0.69, 0.7, -1.90)
 
-[node name="Mesh" type="MeshInstance3D" parent="HallRight"]
+[node name="Mesh" type="MeshInstance3D" parent="HallRight" groups=["camera_wall"]]
 mesh = SubResource("Mesh_HallRight")
 
 [node name="Shape" type="CollisionShape3D" parent="HallRight"]
@@ -767,7 +768,7 @@ shape = SubResource("Shape_HallRight")
 [node name="EntryLeft" type="StaticBody3D" parent="."]
 position = Vector3(-1.68, 1, -5.15)
 
-[node name="Mesh" type="MeshInstance3D" parent="EntryLeft"]
+[node name="Mesh" type="MeshInstance3D" parent="EntryLeft" groups=["camera_wall"]]
 mesh = SubResource("Mesh_EntryLeft")
 
 [node name="Shape" type="CollisionShape3D" parent="EntryLeft"]
@@ -776,7 +777,7 @@ shape = SubResource("Shape_EntryLeft")
 [node name="EntryRight" type="StaticBody3D" parent="."]
 position = Vector3(1.15, 1, -5.15)
 
-[node name="Mesh" type="MeshInstance3D" parent="EntryRight"]
+[node name="Mesh" type="MeshInstance3D" parent="EntryRight" groups=["camera_wall"]]
 mesh = SubResource("Mesh_EntryRight")
 
 [node name="Shape" type="CollisionShape3D" parent="EntryRight"]
@@ -803,7 +804,7 @@ shape = SubResource("Shape_Console")
 [node name="Wardrobe" type="StaticBody3D" parent="."]
 position = Vector3(0.72, 0.79, -4.19)
 
-[node name="Mesh" type="MeshInstance3D" parent="Wardrobe"]
+[node name="Mesh" type="MeshInstance3D" parent="Wardrobe" groups=["camera_wall"]]
 mesh = SubResource("Mesh_Wardrobe")
 
 [node name="Shape" type="CollisionShape3D" parent="Wardrobe"]
@@ -840,7 +841,7 @@ mesh = SubResource("ExtraMesh_BathFloor")
 [node name="BathOuterWall" type="StaticBody3D" parent="."]
 position = Vector3(-3.11, 0.66, -2.17)
 
-[node name="Mesh" type="MeshInstance3D" parent="BathOuterWall"]
+[node name="Mesh" type="MeshInstance3D" parent="BathOuterWall" groups=["camera_wall"]]
 mesh = SubResource("ExtraMesh_BathOuterWall")
 
 [node name="Shape" type="CollisionShape3D" parent="BathOuterWall"]
@@ -849,7 +850,7 @@ shape = SubResource("ExtraShape_BathOuterWall")
 [node name="BathRearWall" type="StaticBody3D" parent="."]
 position = Vector3(-2.14, 0.66, -2.91)
 
-[node name="Mesh" type="MeshInstance3D" parent="BathRearWall"]
+[node name="Mesh" type="MeshInstance3D" parent="BathRearWall" groups=["camera_wall"]]
 mesh = SubResource("ExtraMesh_BathRearWall")
 
 [node name="Shape" type="CollisionShape3D" parent="BathRearWall"]
@@ -879,7 +880,7 @@ mesh = SubResource("ExtraMesh_KitchenFloor")
 [node name="KitchenOuterWall" type="StaticBody3D" parent="."]
 position = Vector3(2.94, 0.66, -3.3)
 
-[node name="Mesh" type="MeshInstance3D" parent="KitchenOuterWall"]
+[node name="Mesh" type="MeshInstance3D" parent="KitchenOuterWall" groups=["camera_wall"]]
 mesh = SubResource("ExtraMesh_KitchenOuterWall")
 
 [node name="Shape" type="CollisionShape3D" parent="KitchenOuterWall"]
@@ -888,7 +889,7 @@ shape = SubResource("ExtraShape_KitchenOuterWall")
 [node name="KitchenBackWall" type="StaticBody3D" parent="."]
 position = Vector3(1.85, 0.66, -4.24)
 
-[node name="Mesh" type="MeshInstance3D" parent="KitchenBackWall"]
+[node name="Mesh" type="MeshInstance3D" parent="KitchenBackWall" groups=["camera_wall"]]
 mesh = SubResource("ExtraMesh_KitchenBackWall")
 
 [node name="Shape" type="CollisionShape3D" parent="KitchenBackWall"]
@@ -897,7 +898,7 @@ shape = SubResource("ExtraShape_KitchenBackWall")
 [node name="KitchenFrontWall" type="StaticBody3D" parent="."]
 position = Vector3(1.85, 0.66, -2.36)
 
-[node name="Mesh" type="MeshInstance3D" parent="KitchenFrontWall"]
+[node name="Mesh" type="MeshInstance3D" parent="KitchenFrontWall" groups=["camera_wall"]]
 mesh = SubResource("ExtraMesh_KitchenFrontWall")
 
 [node name="Shape" type="CollisionShape3D" parent="KitchenFrontWall"]
